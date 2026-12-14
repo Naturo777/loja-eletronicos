@@ -1,0 +1,13 @@
+{% load static %}<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Entrar · Nexo Admin</title><link rel="stylesheet" href="{% static 'css/painel.css' %}?v=11"></head>
+<body><div class="tela-login"><form class="caixa-login" method="post">{% csrf_token %}
+  <div class="marca"><span class="logo">N</span><span><strong>Nexo Admin</strong><small>Acesso restrito ao administrador</small></span></div>
+  {% if request.user.is_authenticated and not request.user.is_staff %}<p class="erro" role="alert">A conta {{ request.user.email }} é de cliente e não tem acesso ao painel.</p>{% endif %}
+  {% if form.non_field_errors %}<p class="erro" role="alert">Usuário ou senha incorretos.</p>{% endif %}
+  <label for="id_username">Usuário</label><input id="id_username" name="username" autocomplete="username" required autofocus value="{{ form.username.value|default:'' }}">
+  <label for="id_password">Senha</label><input id="id_password" name="password" type="password" autocomplete="current-password" required>
+  <input type="hidden" name="next" value="{{ next }}">
+  <button class="botao preto">Entrar no painel</button>
+  <p class="sub" style="text-align:center;margin-top:16px"><a href="{% url 'loja:home' %}">← Voltar para a loja</a></p>
+</form></div></body></html>

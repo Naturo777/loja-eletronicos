@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% load loja_extras %}
+{% block titulo %}Meus pedidos · Nexo Eletrônicos{% endblock %}
+{% block conteudo %}
+<section class="secao container" style="max-width:860px">
+  <div class="secao-topo"><div><h1 style="margin:0">Meus pedidos</h1><p class="sub">{{ user.first_name }} · {{ user.email }}</p></div>
+    <form method="post" action="{% url 'loja:sair' %}">{% csrf_token %}<button class="btn btn-borda">Sair</button></form></div>
+  <div class="lista-aval">
+    {% for p in pedidos %}
+    <article class="aval">
+      <div class="cab"><strong style="color:var(--txt)">{{ p.codigo }}</strong><span>{{ p.criado_em|date:"d/m/Y" }} · {{ p.get_status_display }}</span></div>
+      {% for i in p.itens.all %}<div class="resumo-linha"><span class="item-carrinho"><img class="miniatura" src="{{ i.produto.imagem_url }}" alt="">{{ i.quantidade }}× {{ i.produto.nome }}</span><span>{{ i.total|brl }}</span></div>{% endfor %}
+      <div class="resumo-linha total"><span>Total</span><span>{{ p.total|brl }}</span></div>
+      <a class="btn btn-borda" style="margin-top:10px" href="{% url 'loja:rastrear' %}?codigo={{ p.codigo }}&email={{ p.email|urlencode }}">Acompanhar entrega</a>
+    </article>
+    {% empty %}
+    <div class="caixa">Nenhum pedido com o e-mail {{ user.email }} ainda. <a href="{% url 'loja:catalogo' %}">Ver produtos</a></div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

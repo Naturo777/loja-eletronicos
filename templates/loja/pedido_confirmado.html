@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% load loja_extras %}
+{% block titulo %}Pedido confirmado · Nexo Eletrônicos{% endblock %}
+{% block conteudo %}
+<section class="secao container" style="max-width:720px">
+  <div class="caixa">
+    <h1 style="margin-top:0">Pedido confirmado! 🎉</h1>
+    <p>Obrigado, {{ pedido.cliente_nome }}. Guarde o código do seu pedido:</p>
+    <p style="font-size:1.8rem;font-weight:800;color:var(--roxo2);margin:6px 0">{{ pedido.codigo }}</p>
+    <p class="sub">Previsão de entrega: {{ pedido.previsao_entrega|date:"d/m/Y" }}. Você pode acompanhar em “Rastrear pedido” ou perguntando à assistente virtual.</p>
+    {% for i in pedido.itens.all %}<div class="resumo-linha"><span>{{ i.quantidade }}× {{ i.produto.nome }}</span><span>{{ i.total|brl }}</span></div>{% endfor %}
+    <div class="resumo-linha"><span>Frete</span><span>{% if pedido.frete %}{{ pedido.frete|brl }}{% else %}Grátis{% endif %}</span></div>
+    <div class="resumo-linha total"><span>Total</span><span>{{ pedido.total|brl }}</span></div>
+    <a class="btn btn-roxo" style="margin-top:16px" href="{% url 'loja:rastrear' %}?codigo={{ pedido.codigo }}&email={{ pedido.email|urlencode }}">Acompanhar entrega</a>
+  </div>
+</section>
+{% endblock %}

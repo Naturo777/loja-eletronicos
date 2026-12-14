@@ -1,0 +1,5 @@
+{% load loja_extras %}
+<div class="saldos" aria-label="Indicadores dos últimos 30 dias">
+  <div class="saldo"><strong class="num">{{ t.receita|brl_curto }} <span class="selo {% if var.receita >= 0 %}alta{% else %}baixa{% endif %}">{{ var.receita|pct }}</span></strong><small>Receita · 30 dias</small></div>
+  <div class="saldo"><strong class="num {% if t.lucro < 0 %}baixa{% endif %}">{{ t.lucro|brl_curto }} <span class="selo {% if t.lucro >= 0 %}alta{% else %}baixa{% endif %}">{% if t.lucro >= 0 %}lucro{% else %}déficit{% endif %}</span></strong><small>Resultado · 30 dias</small></div>
+</div>

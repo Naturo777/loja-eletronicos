@@ -1,0 +1,137 @@
+# Nexo Eletrônicos · loja virtual full stack (Django)
+
+Loja de eletrônicos completa, feita como projeto de portfólio: vitrine para o cliente, painel do administrador com contabilidade, acompanhamento de mercadoria e de entregas, assistente virtual com IA integrado ao WhatsApp e uma planilha Excel que se atualiza todo dia.
+
+> A loja é fictícia. Marcas, produtos, clientes e pedidos são dados de demonstração gerados por um script.
+
+## O que tem
+
+**Loja (cliente)**
+- Carrossel automático com 8 produtos no topo da página inicial (troca a cada 3,5 s, setas, pontos, teclado e deslizar no celular)
+- Conta do cliente: criar conta, entrar e ver "Meus pedidos" (pelo e-mail da compra); o checkout já vem preenchido
+- Catálogo com categorias, busca, ordenação e paginação
+- Imagem de cada produto: ilustrações vetoriais originais (SVG) geradas por código, que podem ser trocadas por foto no admin
+- Página de produto com avaliações (nota de 1 a 5, distribuição por estrelas, formulário para avaliar)
+- Carrinho na sessão, frete por UF com frete grátis acima de R$ 499, checkout que baixa o estoque
+- Rastreio do pedido por código + e-mail, com linha do tempo da entrega
+- Aba de avaliações e feedback da loja (elogio, sugestão, reclamação) com respostas da equipe
+- Assistente virtual "Lumi" (chat flutuante) e atalho para o WhatsApp
+
+**Painel do administrador** (`/painel/`, só para usuários da equipe)
+- **Contabilidade:** receita, custos, lucro ou déficit e ticket médio de 7, 30 ou 90 dias, comparados ao período anterior; demonstrativo do resultado; lucros e déficits por mês; receita por categoria; despesas por categoria
+- **Acompanhamento de mercadoria:** gráfico de velas diárias do estoque (abertura, máxima, mínima, fechamento), média móvel de 7 dias, linha de estoque mínimo, volume de vendas por dia, lista de acompanhamento por categoria com variação semanal, alertas (esgotado, abaixo do mínimo, entrega atrasada), histórico de movimentos e reposição de estoque
+- **Entregas:** pedidos por etapa, atrasados, pontualidade dos últimos 30 dias, atualização de status e código de rastreio
+- **Avaliações:** moderação das avaliações e resposta aos feedbacks
+- **Atendimento:** conversas do chat e do WhatsApp, com simulador de mensagens
+- **Planilha:** download do Excel do dia
+
+**Planilha diária (Excel)**, só para o administrador. Abas:
+`Resumo` · `Estoque` (com destaque para esgotado e abaixo do mínimo) · `Resultado diário` (lucro ou déficit por dia, 180 dias) · `Resultado mensal` · `Histórico de vendas` · `Despesas`
+
+Funciona em celular, tablet e computador (layout responsivo; no celular o menu do painel vira uma barra inferior).
+
+## Tecnologias
+
+Python 3.12 · Django 6 · SQLite · JavaScript · Chart.js · HTML5 · CSS3 · openpyxl · API do Claude (Anthropic) · WhatsApp Cloud API (Meta)
+
+## Como rodar
+
+```powershell
+git clone https://github.com/Naturo777/loja-eletronicos.git
+cd loja-eletronicos
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+copy .env.example .env
+python manage.py migrate
+python manage.py popular_loja --limpar
+python manage.py runserver
+```
+
+No Linux ou macOS, use `source .venv/bin/activate` e `cp .env.example .env`.
+
+Abra http://127.0.0.1:8000 para a loja e http://127.0.0.1:8000/painel/ para o painel.
+
+**Login do administrador:** o comando `popular_loja` cria o usuário definido em `ADMIN_USER` (padrão `admin`). Se `ADMIN_PASSWORD` estiver vazio no `.env`, ele gera uma senha aleatória e grava no próprio `.env`. Nenhuma senha fica no código.
+
+`popular_loja` gera 12 meses de vendas com sazonalidade (Black Friday e Natal fortes, janeiro e fevereiro fracos), despesas mensais e reposições de estoque, para o painel ter meses de lucro e de déficit.
+
+## Assistente virtual com IA
+
+Sem configuração, a assistente roda em **modo demo**: responde por regras (produtos, frete, pagamento, trocas e status do pedido pelo código `PED-…`).
+
+Para usar o Claude:
+
+1. Faça login na sua conta do Claude Console: `ant auth login` (ou defina `ANTHROPIC_API_KEY` no `.env`).
+2. No `.env`, defina `ASSISTENTE_IA=1`.
+
+O modelo padrão é `claude-opus-5-5`, com o catálogo e as políticas da loja no prompt de sistema (em cache) e consulta ao pedido quando o cliente informa o código. Os *fallbacks* do lado do servidor estão ativados: se o modelo recusar uma mensagem, a API tenta outro modelo automaticamente. Se a API falhar, a resposta volta para o modo demo.
+
+## Imagens dos produtos
+
+Cada produto tem uma ilustração SVG própria em `static/img/produtos/`, desenhada por código em `loja/ilustracoes.py` (as marcas são fictícias, então não há fotos de fabricantes). Para gerar de novo:
+
+```powershell
+python manage.py gerar_imagens
+```
+
+Para usar uma foto real, abra o produto no admin (`/admin/`, ou "trocar foto" no painel de mercadoria) e envie um JPG, PNG ou WebP. A foto substitui a ilustração na loja e no painel; apagando a foto, a ilustração volta. As fotos enviadas ficam em `media/` (fora do Git).
+
+## WhatsApp
+
+O webhook fica em `/whatsapp/webhook/` e segue a WhatsApp Cloud API:
+
+- `GET` verifica o webhook (`hub.verify_token`)
+- `POST` confere a assinatura `X-Hub-Signature-256`, gera a resposta da assistente e envia pela Graph API
+
+Para conectar:
+
+1. Crie um app em Meta for Developers e adicione o produto WhatsApp.
+2. Preencha `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_VERIFY_TOKEN` e `WHATSAPP_APP_SECRET` no `.env`.
+3. Exponha o servidor com HTTPS (por exemplo, com um túnel) e cadastre a URL do webhook, assinando o campo `messages`.
+
+Sem token, as respostas ficam registradas no painel (Atendimento) e não são enviadas. O simulador do painel percorre o mesmo fluxo.
+
+## Planilha que se atualiza todo dia
+
+A planilha é gerada na primeira vez que o administrador a baixa em cada dia. Para gerar sozinha, agende o comando:
+
+```powershell
+python manage.py atualizar_planilha
+```
+
+**Windows (Agendador de Tarefas), todo dia às 6h:**
+
+```powershell
+schtasks /Create /SC DAILY /ST 06:00 /TN "Nexo planilha" /TR "C:\caminho\loja-eletronicos\.venv\Scripts\python.exe C:\caminho\loja-eletronicos\manage.py atualizar_planilha"
+```
+
+**Linux/macOS (cron):**
+
+```
+0 6 * * * /caminho/loja-eletronicos/.venv/bin/python /caminho/loja-eletronicos/manage.py atualizar_planilha
+```
+
+Os arquivos ficam em `relatorios/` (fora das pastas públicas e do Git) e só são entregues pela view protegida do painel.
+
+## Segurança
+
+- Painel, planilha e API de gráficos exigem usuário da equipe (`is_staff`); visitantes são levados ao login
+- Segredos só no `.env` (ignorado pelo Git)
+- CSRF em todos os formulários e no chat; o webhook do WhatsApp valida a assinatura HMAC
+- Saída do painel por POST
+
+## Estrutura
+
+```
+config/       configurações e URLs
+loja/         modelos, vitrine, carrinho, checkout, rastreio, avaliações, script popular_loja
+painel/       contabilidade, mercadoria (velas de estoque), entregas, planilha Excel
+assistente/   assistente virtual (Claude ou demo) e webhook do WhatsApp
+templates/    HTML da loja e do painel
+static/       CSS, JavaScript e ícones
+```
+
+## Autor
+
+Marcelo Falcão · [GitHub](https://github.com/Naturo777)

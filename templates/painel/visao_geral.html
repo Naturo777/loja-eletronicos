@@ -1,0 +1,66 @@
+{% extends "painel/base.html" %}{% load loja_extras %}
+{% block titulo %}Contabilidade{% endblock %}
+{% block conteudo %}
+<section class="card">
+  <div class="card-topo">
+    <div><h2>Contabilidade das vendas</h2><p class="sub">Receita, custos e resultado dos últimos {{ dias }} dias, comparados ao período anterior</p></div>
+    <div class="pilulas">
+      <nav class="segmentado" aria-label="Período">
+        <a href="?dias=7" class="{% if dias == 7 %}ativo{% endif %}">7 dias</a><a href="?dias=30" class="{% if dias == 30 %}ativo{% endif %}">30 dias</a><a href="?dias=90" class="{% if dias == 90 %}ativo{% endif %}">90 dias</a>
+      </nav>
+      <a class="botao preto" href="{% url 'painel:planilha' %}">Baixar planilha do dia</a>
+    </div>
+  </div>
+  <div class="grade g4">
+    <div class="kpi"><span class="rot">Receita <span class="selo {% if r.var.receita >= 0 %}alta{% else %}baixa{% endif %}">{{ r.var.receita|pct }}</span></span><span class="valor num">{{ r.total.receita|brl }}</span><span class="comp">antes: {{ r.anterior.receita|brl }}</span></div>
+    <div class="kpi"><span class="rot">{% if r.total.lucro >= 0 %}Lucro líquido{% else %}Déficit{% endif %} <span class="selo {% if r.total.lucro >= 0 %}alta{% else %}baixa{% endif %}">margem {{ r.total.margem|pct }}</span></span><span class="valor num {% if r.total.lucro < 0 %}baixa{% endif %}">{{ r.total.lucro|brl }}</span><span class="comp">antes: {{ r.anterior.lucro|brl }}</span></div>
+    <div class="kpi"><span class="rot">Pedidos <span class="selo {% if r.var.pedidos >= 0 %}alta{% else %}baixa{% endif %}">{{ r.var.pedidos|pct }}</span></span><span class="valor num">{{ r.total.pedidos }}</span><span class="comp">{{ r.total.unidades }} unidades vendidas</span></div>
+    <div class="kpi"><span class="rot">Ticket médio <span class="selo {% if r.var.ticket >= 0 %}alta{% else %}baixa{% endif %}">{{ r.var.ticket|pct }}</span></span><span class="valor num">{{ r.total.ticket|brl }}</span><span class="comp">receita por pedido</span></div>
+  </div>
+</section>
+
+<div class="grade g-31">
+  <section class="card">
+    <div class="card-topo"><div><h3>Receita, custos e resultado por dia</h3><p class="sub">Custos = mercadorias vendidas + frete + despesas do dia</p></div>
+      <div class="pilulas" id="leg-diario"></div></div>
+    <div style="height:300px"><canvas id="g-diario" aria-label="Gráfico de receita, custos e resultado diário" role="img"></canvas></div>
+  </section>
+  <section class="card">
+    <div class="card-topo"><div><h3>Demonstrativo do período</h3><p class="sub">Do faturamento ao resultado</p></div></div>
+    <div class="linha-dado"><span>Receita (vendas + frete)</span><b class="num">{{ r.total.receita|brl }}</b></div>
+    <div class="linha-dado"><span>(−) Custo das mercadorias</span><b class="num">{{ r.total.cmv|brl }}</b></div>
+    <div class="linha-dado"><span>(−) Custo de frete</span><b class="num">{{ r.total.frete_custo|brl }}</b></div>
+    <div class="linha-dado"><span>(−) Despesas</span><b class="num">{{ r.total.despesas|brl }}</b></div>
+    <div class="linha-dado" style="border:0;font-size:1.05rem"><span><b>= {% if r.total.lucro >= 0 %}Lucro{% else %}Déficit{% endif %}</b></span><b class="num {% if r.total.lucro >= 0 %}alta{% else %}baixa{% endif %}">{{ r.total.lucro|brl }}</b></div>
+    <h3 style="margin:18px 0 8px">Despesas por categoria</h3>
+    <div style="height:170px"><canvas id="g-despesas" role="img" aria-label="Despesas por categoria"></canvas></div>
+  </section>
+</div>
+
+<div class="grade g2">
+  <section class="card">
+    <div class="card-topo"><div><h3>Lucros e déficits por mês</h3><p class="sub">Resultado líquido mensal</p></div></div>
+    <div style="height:240px"><canvas id="g-mensal" role="img" aria-label="Lucro ou déficit por mês"></canvas></div>
+    <div class="rolavel"><table class="tabela" style="margin-top:10px">
+      <thead><tr><th>Mês</th><th class="d">Receita</th><th class="d">Despesas</th><th class="d">Resultado</th></tr></thead>
+      <tbody>{% for m in seis_meses %}<tr><td>{{ m.mes }}</td><td class="d num">{{ m.receita|brl }}</td><td class="d num">{{ m.despesas|brl }}</td><td class="d num {% if m.lucro >= 0 %}alta{% else %}baixa{% endif %}">{{ m.lucro|brl }}</td></tr>{% endfor %}</tbody>
+    </table></div>
+  </section>
+  <div class="grade">
+    <section class="card">
+      <div class="card-topo"><div><h3>Receita por categoria</h3><p class="sub">Últimos {{ dias }} dias</p></div></div>
+      <div style="height:230px"><canvas id="g-categorias" role="img" aria-label="Receita por categoria"></canvas></div>
+    </section>
+    <section class="card">
+      <div class="card-topo"><div><h3>Pedidos do período por status</h3></div><a class="selo roxo" href="{% url 'painel:entregas' %}">Ver entregas →</a></div>
+      <table class="tabela"><tbody>{% for rot, n in status %}<tr><td>{{ rot }}</td><td class="d num"><b>{{ n }}</b></td></tr>{% endfor %}</tbody></table>
+    </section>
+    <section class="card">
+      <div class="card-topo"><h3>Alertas</h3><a class="selo roxo" href="{% url 'painel:mercadoria' %}">Mercadoria →</a></div>
+      {% for a in alertas %}<div class="alerta"><strong><span class="selo {% if a.nivel == 'critico' %}baixa{% else %}atencao{% endif %}">{% if a.nivel == 'critico' %}crítico{% else %}atenção{% endif %}</span> {{ a.titulo }}</strong><span>{{ a.detalhe }}</span></div>{% empty %}<p class="sub">Nenhum alerta agora.</p>{% endfor %}
+    </section>
+  </div>
+</div>
+{{ dados|json_script:"dados-contabilidade" }}
+{% endblock %}
+{% block scripts %}<script>Painel.contabilidade(JSON.parse(document.getElementById("dados-contabilidade").textContent));</script>{% endblock %}

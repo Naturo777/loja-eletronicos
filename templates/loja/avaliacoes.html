@@ -1,0 +1,42 @@
+{% extends "base.html" %}{% load loja_extras %}
+{% block titulo %}Avaliações e feedback · Nexo Eletrônicos{% endblock %}
+{% block conteudo %}
+<section class="secao container">
+  <div class="secao-topo"><div><h1 style="margin:0">Avaliações e feedback</h1><p class="sub">O que os clientes dizem dos produtos e da loja</p></div></div>
+  <div class="painel-aval">
+    <div class="nota-geral">
+      <div class="num">{{ media|floatformat:1 }}</div>
+      {% estrelas media %}
+      <p class="sub">{{ total }} avaliações de produtos</p>
+      {% for nota, n in distrib.items %}
+      <div class="barra-nota"><span>{{ nota }} estrela{{ nota|pluralize }}</span><span class="trilho"><i style="width:{% widthratio n total|default:1 100 %}%"></i></span><span>{{ n }}</span></div>
+      {% endfor %}
+    </div>
+    <div>
+      <div class="abas" role="tablist" aria-label="Avaliações">
+        <button role="tab" id="aba-prod" aria-selected="true" aria-controls="p-prod">Avaliações de produtos</button>
+        <button role="tab" id="aba-loja" aria-selected="false" aria-controls="p-loja">Feedback sobre a loja</button>
+        <button role="tab" id="aba-enviar" aria-selected="false" aria-controls="p-enviar">Enviar feedback</button>
+      </div>
+      <div role="tabpanel" id="p-prod" aria-labelledby="aba-prod" class="lista-aval">
+        {% for a in avaliacoes %}
+        <article class="aval"><div class="cab"><strong>{{ a.nome }} sobre <a href="{{ a.produto.get_absolute_url }}">{{ a.produto.nome }}</a></strong><span>{{ a.criado_em|date:"d/m/Y" }}</span></div>{% estrelas a.nota %}<p>{{ a.comentario }}</p></article>
+        {% endfor %}
+      </div>
+      <div role="tabpanel" id="p-loja" aria-labelledby="aba-loja" class="lista-aval" hidden>
+        {% for f in feedbacks %}
+        <article class="aval"><div class="cab"><strong>{{ f.nome }} · {{ f.get_tipo_display }}</strong><span>{{ f.criado_em|date:"d/m/Y" }}</span></div>{% estrelas f.nota %}<p>{{ f.mensagem }}</p>
+          {% if f.resposta %}<div class="resposta"><strong>Resposta da Nexo:</strong> {{ f.resposta }}</div>{% endif %}</article>
+        {% empty %}<div class="aval">Nenhum feedback ainda.</div>{% endfor %}
+      </div>
+      <div role="tabpanel" id="p-enviar" aria-labelledby="aba-enviar" hidden>
+        <form class="caixa grade-form" method="post">{% csrf_token %}
+          {% for f in form %}<div class="campo {% if f.name == 'mensagem' %}largo{% endif %}">{{ f.label_tag }}{{ f }}{% for e in f.errors %}<div class="erro">{{ e }}</div>{% endfor %}</div>{% endfor %}
+          <button class="btn btn-roxo largo">Enviar feedback</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}{% if form.errors %}<script>document.addEventListener("DOMContentLoaded",()=>document.getElementById("aba-enviar").click())</script>{% endif %}{% endblock %}

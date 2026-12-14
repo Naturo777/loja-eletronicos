@@ -1,0 +1,67 @@
+{% extends "base.html" %}{% load static loja_extras %}
+{% block titulo %}{{ p.nome }} · Nexo Eletrônicos{% endblock %}
+{% block conteudo %}
+<div class="container">
+  <section class="produto">
+    <div class="vitrine"><img src="{{ p.imagem_url }}" alt="{{ p.nome }}" width="600" height="450"></div>
+    <div>
+      <a class="pilula" href="{% url 'loja:categoria' p.categoria.slug %}">{{ p.categoria.nome }}</a>
+      <h1>{{ p.nome }}</h1>
+      {% if resumo.total %}<a href="#avaliacoes">{% estrelas resumo.media resumo.total %}</a>{% else %}<span class="sub">Ainda sem avaliações</span>{% endif %}
+      <div class="preco-grande">{{ p.preco_venda|brl }}</div>
+      <div class="parcelas">ou 10x de {{ p.preco_venda|parcela }} sem juros · <strong style="color:var(--ok)">{{ p.preco_venda|pix }} no Pix</strong></div>
+      <form class="comprar" method="post" action="{% url 'loja:carrinho_adicionar' p.id %}">
+        {% csrf_token %}
+        {% if p.estoque %}
+        <label class="sr-only" for="qtd">Quantidade</label>
+        <input id="qtd" type="number" name="quantidade" value="1" min="1" max="{{ p.estoque }}">
+        <button class="btn btn-roxo" type="submit">Adicionar ao carrinho</button>
+        {% else %}<button class="btn btn-borda" disabled>Produto esgotado</button>{% endif %}
+        <a class="btn btn-whats" href="https://wa.me/{{ whatsapp_loja }}?text={{ 'Olá! Tenho uma dúvida sobre: '|add:p.nome|urlencode }}" target="_blank" rel="noopener">Dúvidas no WhatsApp</a>
+      </form>
+      {% if p.estoque and p.estoque <= p.estoque_minimo %}<p style="color:var(--alerta)">Restam só {{ p.estoque }} unidade{{ p.estoque|pluralize }}.</p>{% endif %}
+      <p style="color:var(--txt2)">{{ p.descricao }}</p>
+      <ul class="info-lista">
+        <li>Garantia de 12 meses do fabricante</li>
+        <li>Entrega em até 7 dias úteis com rastreio</li>
+        <li>Troca ou devolução em até 7 dias</li>
+        <li>Código do produto: {{ p.sku }}</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="secao" id="avaliacoes">
+    <div class="secao-topo"><h2>Avaliações de clientes</h2></div>
+    <div class="painel-aval">
+      <div>
+        <div class="nota-geral">
+          <div class="num">{{ resumo.media|floatformat:1 }}</div>
+          {% estrelas resumo.media %}
+          <p class="sub">{{ resumo.total }} avaliaç{{ resumo.total|pluralize:"ão,ões" }}</p>
+          {% for nota, n in distrib.items %}
+          <div class="barra-nota"><span>{{ nota }} estrela{{ nota|pluralize }}</span><span class="trilho"><i style="width:{% widthratio n resumo.total|default:1 100 %}%"></i></span><span>{{ n }}</span></div>
+          {% endfor %}
+        </div>
+        <form class="caixa" method="post" style="margin-top:16px">
+          {% csrf_token %}
+          <h3 style="margin-top:0">Avalie este produto</h3>
+          {% for f in form %}<div class="campo">{{ f.label_tag }}{{ f }}{% for e in f.errors %}<div class="erro">{{ e }}</div>{% endfor %}</div>{% endfor %}
+          <button class="btn btn-roxo btn-bloco">Publicar avaliação</button>
+        </form>
+      </div>
+      <div class="lista-aval">
+        {% for a in avaliacoes %}
+        <article class="aval"><div class="cab"><strong>{{ a.nome }}</strong><span>{{ a.criado_em|date:"d/m/Y" }}</span></div>{% estrelas a.nota %}<p>{{ a.comentario }}</p></article>
+        {% empty %}<div class="aval">Seja o primeiro a avaliar este produto.</div>{% endfor %}
+      </div>
+    </div>
+  </section>
+
+  {% if relacionados %}
+  <section class="secao">
+    <div class="secao-topo"><h2>Você também pode gostar</h2></div>
+    <div class="produtos">{% for p in relacionados %}{% include "inc/card_produto.html" %}{% endfor %}</div>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

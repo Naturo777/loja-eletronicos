@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block titulo %}Entrar · Nexo Eletrônicos{% endblock %}
+{% block conteudo %}
+<section class="secao container">
+  <form class="caixa caixa-conta" method="post">{% csrf_token %}
+    <h1 style="margin-top:0">Entrar</h1>
+    <p class="sub">Acompanhe seus pedidos e compre mais rápido.</p>
+    {% for e in form.non_field_errors %}<p class="campo"><span class="erro" role="alert">{{ e }}</span></p>{% endfor %}
+    {% for f in form %}<div class="campo">{{ f.label_tag }}{{ f }}{% for e in f.errors %}<div class="erro">{{ e }}</div>{% endfor %}</div>{% endfor %}
+    <input type="hidden" name="next" value="{{ next }}">
+    <button class="btn btn-roxo btn-bloco">Entrar</button>
+    <p class="sub" style="text-align:center;margin:16px 0 0">Ainda não tem conta? <a href="{% url 'loja:cadastrar' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Criar conta</a></p>
+    <p class="sub" style="text-align:center;margin:6px 0 0">É da equipe? <a href="{% url 'painel:entrar' %}">Acesso do administrador</a></p>
+  </form>
+</section>
+{% endblock %}

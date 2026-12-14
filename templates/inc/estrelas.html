@@ -1,0 +1,1 @@
+<span class="estrelas" aria-label="Nota {{ media|floatformat:1 }} de 5">{% for _ in cheias %}★{% endfor %}<span class="vazia">{% for _ in vazias %}★{% endfor %}</span>{% if total is not None %}<small>{{ media|floatformat:1 }} ({{ total }})</small>{% endif %}</span>

@@ -1,0 +1,35 @@
+{% extends "painel/base.html" %}{% load loja_extras %}
+{% block titulo %}Entregas{% endblock %}
+{% block conteudo %}
+<section class="card">
+  <div class="card-topo"><div><h2>Acompanhamento de entregas</h2><p class="sub">Pedidos em aberto por etapa{% if pontualidade is not None %} · {{ pontualidade }}% entregues no prazo nos últimos 30 dias{% endif %}</p></div>
+    <form class="pilulas"><input class="campo" style="width:220px" name="q" value="{{ busca }}" placeholder="Código, cliente ou cidade" aria-label="Buscar">{% if status %}<input type="hidden" name="status" value="{{ status }}">{% endif %}<button class="botao preto">Buscar</button></form></div>
+  <div class="etapas">
+    {% for cod, rot, n in contagem %}<a class="etapa {% if status == cod %}ativa{% endif %}" href="?status={{ cod }}"><b class="num">{{ n }}</b><span>{{ rot }}</span></a>{% endfor %}
+    <a class="etapa {% if status == 'atrasados' %}ativa{% endif %}" href="?status=atrasados"><b class="num baixa">{{ atrasados }}</b><span>Atrasados</span></a>
+    <a class="etapa {% if not status %}ativa{% endif %}" href="?"><b>Todos</b><span>últimos pedidos</span></a>
+  </div>
+</section>
+<section class="card rolavel">
+  <table class="tabela">
+    <thead><tr><th>Pedido</th><th>Cliente</th><th>Destino</th><th>Progresso</th><th>Previsão</th><th class="d">Total</th><th>Atualizar</th></tr></thead>
+    <tbody>
+    {% for p in pedidos %}
+    <tr>
+      <td><b>{{ p.codigo }}</b><br><span class="sub">{{ p.criado_em|date:"d/m H:i" }} · {{ p.get_canal_display }}</span></td>
+      <td>{{ p.cliente_nome }}</td>
+      <td>{{ p.cidade }}/{{ p.uf }}</td>
+      <td>{% if p.status == 'cancelado' %}<span class="selo baixa">cancelado</span>{% else %}<div class="progresso" title="{{ p.get_status_display }}">{% for i in "01234"|make_list %}<i class="{% if forloop.counter0 <= p.etapa %}feito{% endif %}"></i>{% endfor %}</div><span class="sub">{{ p.get_status_display }}</span>{% endif %}</td>
+      <td class="num">{% if p.status == 'entregue' %}<span class="alta">entregue {{ p.entregue_em|date:"d/m" }}</span>{% elif p.status != 'cancelado' and p.previsao_entrega < hoje %}<span class="selo baixa">atrasado · {{ p.previsao_entrega|date:"d/m" }}</span>{% else %}{{ p.previsao_entrega|date:"d/m" }}{% endif %}</td>
+      <td class="d num">{{ p.total|brl }}</td>
+      <td><form class="form-linha" method="post" action="{% url 'painel:atualizar_entrega' p.id %}">{% csrf_token %}
+        <input type="hidden" name="voltar" value="{{ request.get_full_path }}">
+        <select name="status" aria-label="Status de {{ p.codigo }}">{% for cod, rot in STATUS %}<option value="{{ cod }}" {% if cod == p.status %}selected{% endif %}>{{ rot }}</option>{% endfor %}</select>
+        <input name="codigo_rastreio" value="{{ p.codigo_rastreio }}" placeholder="Rastreio" aria-label="Código de rastreio">
+        <button class="botao claro">Salvar</button></form></td>
+    </tr>
+    {% empty %}<tr><td colspan="7">Nenhum pedido encontrado.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

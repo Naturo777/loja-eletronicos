@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% load loja_extras %}
+{% block titulo %}Finalizar compra · Nexo Eletrônicos{% endblock %}
+{% block conteudo %}
+<section class="secao container">
+  <h1>Finalizar compra</h1>
+  <div class="duas-col">
+    <form class="caixa" method="post">
+      {% csrf_token %}
+      <h2 style="margin-top:0">Entrega</h2>
+      <div class="grade-form">
+        {% for f in form %}<div class="campo {% if f.name == 'endereco' or f.name == 'cliente_nome' %}largo{% endif %}">{{ f.label_tag }}{{ f }}{% for e in f.errors %}<div class="erro">{{ e }}</div>{% endfor %}</div>{% endfor %}
+      </div>
+      <p class="sub">Projeto de demonstração: nenhum pagamento é cobrado. O pedido é registrado e aparece no painel do administrador.</p>
+      <button class="btn btn-roxo btn-bloco">Confirmar pedido</button>
+    </form>
+    <aside class="caixa">
+      <h2 style="margin-top:0">Seu pedido</h2>
+      {% for i in itens %}<div class="resumo-linha"><span>{{ i.quantidade }}× {{ i.produto.nome }}</span><span>{{ i.total|brl }}</span></div>{% endfor %}
+      <div class="resumo-linha"><span>Frete ({{ form.uf.value|default:"RJ" }})</span><span>{% if frete %}{{ frete|brl }}{% else %}Grátis{% endif %}</span></div>
+      <p class="sub">O frete é recalculado pela UF ao confirmar.</p>
+    </aside>
+  </div>
+</section>
+{% endblock %}

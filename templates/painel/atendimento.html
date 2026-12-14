@@ -1,0 +1,38 @@
+{% extends "painel/base.html" %}
+{% block titulo %}Atendimento{% endblock %}
+{% block conteudo %}
+<div class="grade g-31">
+  <section class="card">
+    <div class="card-topo"><div><h2>Conversas do assistente virtual</h2><p class="sub">Chat do site e WhatsApp, em ordem de chegada</p></div>
+      <div class="pilulas"><span class="selo {% if ia_ativa %}alta{% else %}neutro{% endif %}">IA (Claude): {% if ia_ativa %}ativa{% else %}modo demo{% endif %}</span><span class="selo {% if whatsapp_ativo %}alta{% else %}neutro{% endif %}">WhatsApp API: {% if whatsapp_ativo %}conectada{% else %}não configurada{% endif %}</span></div></div>
+    <div class="conversa">
+      {% for m in mensagens %}<div class="bolha {{ m.papel }}">{{ m.texto }}<small>{{ m.get_canal_display }} · {{ m.contato|truncatechars:14 }} · {{ m.criado_em|date:"d/m H:i" }}{% if m.modo %} · {{ m.modo }}{% endif %}{% if m.canal == 'whatsapp' and m.papel == 'assistente' and not m.enviado %} · não enviada (sem API){% endif %}</small></div>
+      {% empty %}<p class="sub">Nenhuma conversa ainda. Use o chat da loja ou o simulador ao lado.</p>{% endfor %}
+    </div>
+  </section>
+  <div class="grade">
+    <section class="card">
+      <h3>Simular mensagem do WhatsApp</h3>
+      <p class="sub">Passa pelo mesmo fluxo do webhook: registra a mensagem, gera a resposta e tenta enviar pela API.</p>
+      <form method="post" style="display:grid;gap:8px;margin-top:10px">{% csrf_token %}
+        <input class="campo" name="numero" value="5521988887777" aria-label="Número do cliente">
+        <textarea class="campo" name="texto" rows="3" placeholder="Ex.: Qual o status do pedido PED-…?" aria-label="Mensagem" required></textarea>
+        <button class="botao preto">Enviar como cliente</button>
+      </form>
+    </section>
+    <section class="card">
+      <h3>Como conectar o WhatsApp</h3>
+      <ol class="sub" style="padding-left:18px;line-height:1.6">
+        <li>Crie um app em Meta for Developers e ative o produto WhatsApp.</li>
+        <li>Preencha WHATSAPP_TOKEN, WHATSAPP_PHONE_NUMBER_ID, WHATSAPP_VERIFY_TOKEN e WHATSAPP_APP_SECRET no .env.</li>
+        <li>Cadastre o webhook <code>/whatsapp/webhook/</code> (URL pública com HTTPS) e assine o campo <em>messages</em>.</li>
+        <li>Para respostas com IA, defina ASSISTENTE_IA=1 e entre com <code>ant auth login</code> ou ANTHROPIC_API_KEY.</li>
+      </ol>
+    </section>
+    <section class="card">
+      <h3>Contatos recentes</h3>
+      <table class="tabela"><tbody>{% for c in contatos %}<tr><td>{{ c.contato|truncatechars:18 }}</td><td>{{ c.canal }}</td><td class="d">{{ c.n }} msgs</td></tr>{% endfor %}</tbody></table>
+    </section>
+  </div>
+</div>
+{% endblock %}

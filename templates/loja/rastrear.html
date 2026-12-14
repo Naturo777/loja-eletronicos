@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% load loja_extras %}
+{% block titulo %}Rastrear pedido · Nexo Eletrônicos{% endblock %}
+{% block conteudo %}
+<section class="secao container" style="max-width:760px">
+  <h1>Rastrear pedido</h1>
+  <form class="caixa grade-form">
+    {% for f in form %}<div class="campo">{{ f.label_tag }}{{ f }}</div>{% endfor %}
+    <button class="btn btn-roxo largo">Consultar</button>
+  </form>
+  {% if pedido %}
+  <div class="caixa" style="margin-top:16px">
+    <div class="secao-topo" style="margin:0"><div><h2>{{ pedido.codigo }}</h2><p class="sub">Feito em {{ pedido.criado_em|date:"d/m/Y H:i" }} · entrega em {{ pedido.cidade }}/{{ pedido.uf }}</p></div>
+      <strong>{{ pedido.get_status_display }}</strong></div>
+    {% if pedido.status == "cancelado" %}<p style="color:var(--erro)">Este pedido foi cancelado.</p>{% else %}
+    <ol class="linha-tempo">
+      {% for e in etapas %}<li class="{% if forloop.counter0 <= pedido.etapa %}feito{% endif %}"><span>{{ e }}{% if forloop.counter0 == 4 and pedido.entregue_em %} em {{ pedido.entregue_em|date:"d/m/Y" }}{% endif %}</span></li>{% endfor %}
+    </ol>
+    {% if pedido.status != "entregue" %}<p>Previsão de entrega: <strong>{{ pedido.previsao_entrega|date:"d/m/Y" }}</strong></p>{% endif %}
+    {% if pedido.codigo_rastreio %}<p class="sub">Transportadora {{ pedido.transportadora }} · código {{ pedido.codigo_rastreio }}</p>{% endif %}
+    {% endif %}
+    {% for i in pedido.itens.all %}<div class="resumo-linha"><span>{{ i.quantidade }}× {{ i.produto.nome }}</span><span>{{ i.total|brl }}</span></div>{% endfor %}
+    <div class="resumo-linha total"><span>Total</span><span>{{ pedido.total|brl }}</span></div>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

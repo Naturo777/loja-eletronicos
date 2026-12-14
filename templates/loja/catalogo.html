@@ -1,0 +1,37 @@
+{% extends "base.html" %}{% load loja_extras %}
+{% block titulo %}{% if categoria %}{{ categoria.nome }}{% else %}Produtos{% endif %} · Nexo Eletrônicos{% endblock %}
+{% block conteudo %}
+<section class="secao container">
+  <div class="secao-topo"><div>
+    <h1 style="margin:0">{% if busca %}Resultados para “{{ busca }}”{% elif categoria %}{{ categoria.nome }}{% else %}Todos os produtos{% endif %}</h1>
+    <p class="sub">{{ pagina.paginator.count }} produto{{ pagina.paginator.count|pluralize }}</p>
+  </div></div>
+  <div class="layout-catalogo">
+    <nav class="filtros" aria-label="Categorias">
+      <a class="pilula {% if not categoria %}ativo{% endif %}" href="{% url 'loja:catalogo' %}">Todos</a>
+      {% for c in categorias %}<a class="pilula {% if categoria == c %}ativo{% endif %}" href="{% url 'loja:categoria' c.slug %}">{{ c.nome }}</a>{% endfor %}
+    </nav>
+    <form class="barra-ordem">
+      {% if busca %}<input type="hidden" name="q" value="{{ busca }}">{% endif %}
+      <span>Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}</span>
+      <label>Ordenar por
+        <select name="ordem" onchange="this.form.submit()">
+          <option value="relevancia" {% if ordem == 'relevancia' %}selected{% endif %}>Relevância</option>
+          <option value="menor" {% if ordem == 'menor' %}selected{% endif %}>Menor preço</option>
+          <option value="maior" {% if ordem == 'maior' %}selected{% endif %}>Maior preço</option>
+          <option value="avaliacao" {% if ordem == 'avaliacao' %}selected{% endif %}>Mais bem avaliados</option>
+        </select>
+      </label>
+    </form>
+    {% if pagina.object_list %}
+    <div class="produtos">{% for p in pagina %}{% include "inc/card_produto.html" %}{% endfor %}</div>
+    {% else %}<div class="caixa">Nenhum produto encontrado. Tente outra busca ou pergunte à assistente virtual.</div>{% endif %}
+    {% if pagina.has_other_pages %}
+    <nav class="paginacao" aria-label="Paginação">
+      {% if pagina.has_previous %}<a class="btn btn-borda" href="?pagina={{ pagina.previous_page_number }}&ordem={{ ordem }}{% if busca %}&q={{ busca|urlencode }}{% endif %}">← Anterior</a>{% endif %}
+      {% if pagina.has_next %}<a class="btn btn-borda" href="?pagina={{ pagina.next_page_number }}&ordem={{ ordem }}{% if busca %}&q={{ busca|urlencode }}{% endif %}">Próxima →</a>{% endif %}
+    </nav>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends "base.html" %}{% load loja_extras %}
+{% block titulo %}Carrinho · Nexo Eletrônicos{% endblock %}
+{% block conteudo %}
+<section class="secao container">
+  <h1>Seu carrinho</h1>
+  {% if itens %}
+  <div class="duas-col">
+    <div class="caixa">
+      <table class="tabela tabela-carrinho">
+        <thead><tr><th>Produto</th><th>Qtd.</th><th class="direita">Total</th></tr></thead>
+        <tbody>
+        {% for i in itens %}
+        <tr>
+          <td><div class="item-carrinho"><img class="miniatura" src="{{ i.produto.imagem_url }}" alt=""><div><a href="{{ i.produto.get_absolute_url }}">{{ i.produto.nome }}</a><br><small class="sub">{{ i.produto.preco_venda|brl }} cada</small></div></div></td>
+          <td><form method="post" action="{% url 'loja:carrinho_atualizar' i.produto.id %}" style="display:flex;gap:6px">{% csrf_token %}
+            <input aria-label="Quantidade" type="number" name="quantidade" value="{{ i.quantidade }}" min="0" max="{{ i.produto.estoque }}" style="width:64px;padding:8px;border-radius:10px;border:1px solid var(--linha);background:var(--bg2);color:var(--txt)">
+            <button class="btn btn-borda" style="padding:8px 10px">Atualizar</button></form></td>
+          <td class="direita"><strong>{{ i.total|brl }}</strong></td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <aside class="caixa">
+      <h2 style="margin-top:0">Resumo</h2>
+      <div class="resumo-linha"><span>Subtotal</span><span>{{ subtotal|brl }}</span></div>
+      {% if falta_frete %}<p class="sub">Faltam {{ falta_frete|brl }} para o frete grátis.</p>{% else %}<p style="color:var(--ok)">Você ganhou frete grátis!</p>{% endif %}
+      <div class="resumo-linha total"><span>Total no Pix</span><span>{{ subtotal|pix }}</span></div>
+      <a class="btn btn-roxo btn-bloco" href="{% url 'loja:checkout' %}" style="margin-top:12px">Finalizar compra</a>
+      <a class="btn btn-borda btn-bloco" href="{% url 'loja:catalogo' %}" style="margin-top:8px">Continuar comprando</a>
+    </aside>
+  </div>
+  {% else %}
+  <div class="caixa">Seu carrinho está vazio. <a href="{% url 'loja:catalogo' %}">Ver produtos</a></div>
+  {% endif %}
+</section>
+{% endblock %}

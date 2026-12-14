@@ -1,0 +1,29 @@
+{% extends "painel/base.html" %}{% load loja_extras %}
+{% block titulo %}Avaliações e feedback{% endblock %}
+{% block conteudo %}
+<div class="grade g2">
+  <section class="card">
+    <div class="card-topo"><div><h2>Feedback dos clientes</h2><p class="sub">Responda e escolha o que aparece na página pública</p></div></div>
+    {% for f in feedbacks %}
+    <div class="alerta">
+      <strong>{{ f.nome }} · <span class="selo {% if f.tipo == 'reclamacao' %}baixa{% elif f.tipo == 'sugestao' %}atencao{% else %}alta{% endif %}">{{ f.get_tipo_display }}</span> {% estrelas f.nota %}</strong>
+      <span>{{ f.email }} · {{ f.criado_em|date:"d/m/Y" }}</span>
+      <p style="margin:6px 0">{{ f.mensagem }}</p>
+      <form method="post" action="{% url 'painel:responder_feedback' f.id %}">{% csrf_token %}
+        <textarea class="campo" name="resposta" rows="2" placeholder="Resposta da loja" aria-label="Resposta">{{ f.resposta }}</textarea>
+        <div class="pilulas" style="margin-top:6px"><label><input type="checkbox" name="publico" {% if f.publico %}checked{% endif %}> Mostrar na loja</label><button class="botao claro">Salvar</button></div>
+      </form>
+    </div>
+    {% endfor %}
+  </section>
+  <section class="card">
+    <div class="card-topo"><div><h2>Avaliações de produtos</h2><p class="sub">Oculte avaliações impróprias com um clique</p></div></div>
+    <table class="tabela"><tbody>
+    {% for a in avaliacoes %}
+    <tr><td><b>{{ a.produto.nome|truncatechars:30 }}</b><br>{% estrelas a.nota %} <span class="sub">{{ a.nome }} · {{ a.criado_em|date:"d/m/Y" }}</span><br>{{ a.comentario }}</td>
+      <td class="d"><form method="post" action="{% url 'painel:moderar_avaliacao' a.id %}">{% csrf_token %}<button class="botao {% if a.aprovada %}claro{% else %}verde{% endif %}">{% if a.aprovada %}Ocultar{% else %}Publicar{% endif %}</button></form></td></tr>
+    {% endfor %}
+    </tbody></table>
+  </section>
+</div>
+{% endblock %}

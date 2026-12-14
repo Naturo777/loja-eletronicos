@@ -1,0 +1,111 @@
+{% extends "painel/base.html" %}{% load static loja_extras %}
+{% block titulo %}Mercadoria · {{ p.nome }}{% endblock %}
+{% block conteudo %}
+<div class="grade g-mercadoria">
+  <!-- Coluna principal: gráfico de estoque em velas -->
+  <section class="card" aria-labelledby="titulo-merc">
+    <div class="grafico-topo">
+      <div class="pilulas">
+        <span class="pilula ativa" id="titulo-merc">
+          <span class="icone-prod foto"><img src="{{ p.imagem_url }}" alt=""></span>
+          <b>{{ p.nome }}</b><span class="neutro">· {{ p.categoria.nome }}</span>
+          <span class="selo {% if p.situacao_estoque == 'ok' %}alta{% elif p.situacao_estoque == 'baixo' %}atencao{% else %}baixa{% endif %}">{% if p.situacao_estoque == 'ok' %}em estoque{% elif p.situacao_estoque == 'baixo' %}abaixo do mínimo{% else %}esgotado{% endif %}</span>
+        </span>
+        <form class="pilulas" method="post" action="{% url 'painel:repor_estoque' p.id %}">{% csrf_token %}
+          <input type="hidden" name="tipo" value="saida"><input type="hidden" name="quantidade" value="1">
+          <button class="botao cinza" title="Baixa de 1 unidade por ajuste de inventário">Ajustar −1</button>
+        </form>
+        <a class="botao verde" href="#repor">Repor estoque</a>
+      </div>
+      <div class="ohlc num" id="ohlc" aria-live="polite"></div>
+    </div>
+
+    <div class="pilulas" style="margin-top:12px">
+      <button class="pilula ativa" data-serie="media" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l6-6 4 4 8-8"/></svg>Média móvel (7)</button>
+      <button class="pilula ativa" data-serie="minimo" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18" stroke-dasharray="3 3"/></svg>Estoque mínimo</button>
+      <nav class="segmentado" aria-label="Período do gráfico">
+        <a href="#" data-dias="30">30d</a><a href="#" data-dias="90" class="ativo">90d</a><a href="#" data-dias="180">180d</a>
+      </nav>
+    </div>
+
+    <div class="area-grafico">
+      <div class="legenda-flutuante" id="legenda-velas"></div>
+      <canvas id="g-velas" role="img" aria-label="Velas diárias do estoque de {{ p.nome }}: abertura, máxima, mínima e fechamento"></canvas>
+    </div>
+    <div class="pilulas" style="margin:8px 0">
+      <span class="pilula"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V12M9 20V6M14 20v-9M19 20V9"/></svg>Unidades vendidas por dia</span>
+      <span class="pilula"><i style="width:9px;height:9px;border-radius:2px;background:var(--alta)"></i>Reposição</span>
+      <span class="pilula"><i style="width:9px;height:9px;border-radius:2px;background:var(--baixa)"></i>Saída por vendas</span>
+    </div>
+    <div class="area-volume"><canvas id="g-volume" role="img" aria-label="Unidades vendidas por dia"></canvas></div>
+    <div class="eventos" id="eventos"></div>
+
+    <nav class="abas-produto" aria-label="Produtos mais vendidos">
+      {% for a in abas %}<a href="{% url 'painel:mercadoria_produto' a.id %}" class="{% if a == p %}ativo{% endif %}">{{ a.nome|truncatechars:26 }}</a>{% endfor %}
+    </nav>
+  </section>
+
+  <!-- Coluna lateral: lista, alertas e detalhe -->
+  <div class="grade">
+    <section class="card">
+      <div class="card-topo"><h3>Lista de acompanhamento</h3><span class="sub">vendas 7 dias</span></div>
+      <table class="tabela lista">
+        <thead><tr><th>Produto</th><th class="d">Estoque</th><th class="d">Vend.</th><th class="d">Var.</th></tr></thead>
+      </table>
+      {% for cat, itens in grupos.items %}
+      <details class="grupo" {% if cat == p.categoria.nome %}open{% endif %}>
+        <summary>{{ cat }}<span class="neutro">{{ itens|length }}</span></summary>
+        <table class="tabela lista"><tbody>
+          {% for i in itens %}
+          <tr class="clicavel {% if i.p == p %}atual{% endif %}" onclick="location.href='{% url 'painel:mercadoria_produto' i.p.id %}'">
+            <td><a href="{% url 'painel:mercadoria_produto' i.p.id %}">{{ i.p.nome }}</a></td>
+            <td class="d num {% if i.p.situacao_estoque == 'esgotado' %}baixa{% elif i.p.situacao_estoque == 'baixo' %}alta{% endif %}" {% if i.p.situacao_estoque == 'baixo' %}style="color:var(--atencao)"{% endif %}>{{ i.p.estoque }}</td>
+            <td class="d num">{{ i.vendas7 }}</td>
+            <td class="d num {% if i.variacao > 0 %}alta{% elif i.variacao < 0 %}baixa{% else %}neutro{% endif %}">{{ i.variacao|pct:0 }}</td>
+          </tr>
+          {% endfor %}
+        </tbody></table>
+      </details>
+      {% endfor %}
+    </section>
+
+    <section class="card">
+      <div class="abas" role="tablist" aria-label="Alertas e histórico">
+        <button role="tab" id="t-alertas" aria-selected="true" aria-controls="p-alertas">Alertas ({{ alertas|length }})</button>
+        <button role="tab" id="t-hist" aria-selected="false" aria-controls="p-hist">Histórico</button>
+        <button role="tab" id="t-sist" aria-selected="false" aria-controls="p-sist">Sistema</button>
+      </div>
+      <div role="tabpanel" id="p-alertas" aria-labelledby="t-alertas" class="lista-rolavel">
+        {% for a in alertas %}<div class="alerta"><strong>{% if a.produto %}<a href="{% url 'painel:mercadoria_produto' a.produto.id %}">{{ a.titulo }}</a>{% else %}{{ a.titulo }}{% endif %}</strong><span class="selo {% if a.nivel == 'critico' %}baixa{% else %}atencao{% endif %}">{% if a.nivel == 'critico' %}crítico{% else %}atenção{% endif %}</span> <span>{{ a.detalhe }}</span></div>
+        {% empty %}<p class="sub">Tudo certo: nenhum alerta.</p>{% endfor %}
+      </div>
+      <div role="tabpanel" id="p-hist" aria-labelledby="t-hist" class="lista-rolavel" hidden>
+        {% for m in historico %}<div class="alerta"><strong>{{ m.produto.nome|truncatechars:30 }}</strong><span class="selo {% if m.tipo == 'entrada' %}alta{% else %}baixa{% endif %}">{% if m.tipo == 'entrada' %}+{% else %}−{% endif %}{{ m.quantidade }}</span> <span>{{ m.motivo }} · {{ m.criado_em|date:"d/m H:i" }} · saldo {{ m.saldo_apos }}</span></div>{% endfor %}
+      </div>
+      <div role="tabpanel" id="p-sist" aria-labelledby="t-sist" hidden>
+        <div class="alerta"><strong>Planilha diária</strong><span>{% if planilha_ok %}Gerada hoje; atualiza a cada dia no primeiro acesso ou pelo agendador.{% else %}Ainda não gerada hoje.{% endif %}</span></div>
+        <div class="alerta"><a class="botao preto" href="{% url 'painel:planilha' %}?gerar=1">Gerar e baixar agora</a></div>
+      </div>
+    </section>
+
+    <section class="card detalhe" id="repor">
+      <div class="card-topo"><div class="pilulas"><span class="icone-prod"><img src="{% static 'img/cat/'|add:p.categoria.icone|add:'.svg' %}" alt=""></span><b>{{ p.sku }}</b></div><span class="selo neutro">{{ p.categoria.nome }}</span></div>
+      <img class="foto-detalhe" src="{{ p.imagem_url }}" alt="{{ p.nome }}">
+      <div><b>{{ p.nome }}</b> <a class="sub" href="{% url 'admin:loja_produto_change' p.id %}">trocar foto</a></div>
+      <div class="preco num" style="margin-top:6px">{{ p.preco_venda|brl }} <span class="selo alta">margem {{ p.margem|floatformat:1 }}%</span></div>
+      <p class="sub">custo {{ p.preco_custo|brl }} por unidade</p>
+      <div class="linha-dado"><span>Estoque atual</span><b class="num">{{ p.estoque }} un.</b></div>
+      <div class="linha-dado"><span>Estoque mínimo</span><b class="num">{{ p.estoque_minimo }} un.</b></div>
+      <div class="linha-dado"><span>Vendidos em 30 dias</span><b class="num">{{ vendidos30 }} un.</b></div>
+      <div class="linha-dado"><span>Valor em estoque (custo)</span><b class="num">{{ valor_estoque|brl }}</b></div>
+      <form class="form-estoque" method="post" action="{% url 'painel:repor_estoque' p.id %}">{% csrf_token %}
+        <label class="sr-only" for="qtd-repor">Quantidade</label>
+        <input id="qtd-repor" type="number" name="quantidade" min="1" value="{{ p.estoque_minimo|add:p.estoque_minimo }}">
+        <select name="tipo" aria-label="Tipo de movimento"><option value="entrada">Entrada</option><option value="saida">Saída (ajuste)</option></select>
+        <button class="botao verde">Registrar</button>
+      </form>
+    </section>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script>Painel.mercadoria("{% url 'painel:api_velas' p.id %}");</script>{% endblock %}
