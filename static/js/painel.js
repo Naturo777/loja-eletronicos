@@ -2,7 +2,7 @@
 const Painel = (() => {
   const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
   const COR = {
-    alta: css("--alta"), baixa: css("--baixa"), roxo: css("--roxo"), txt3: css("--txt3"),
+    alta: css("--alta"), baixa: css("--baixa"), roxo: css("--cobre"), txt3: css("--txt3"),
     linha: css("--linha"), neutra: "#b8b6bf", preto: css("--preto"),
   };
   const brl = (v) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });

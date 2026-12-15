@@ -1,14 +1,14 @@
-/* Painel do administrador · visual claro inspirado em dashboards financeiros (pílulas, cards arredondados) */
+/* Painel do administrador · visual claro de livro-caixa, com o mesmo cobre da loja como destaque */
 :root {
   --fundo: #ececef; --sup: #ffffff; --sup2: #f6f6f8; --linha: #e6e6ea; --linha2: #d9d9df;
   --txt: #16151a; --txt2: #55535e; --txt3: #8d8b96;
-  --roxo: #7c3aed; --roxo-claro: #ede9fe; --preto: #141317;
+  --cobre: #a0521f; --cobre-claro: #f8e6d8; --preto: #141317;
   --alta: #1f9d6b; --alta-claro: #dcf5ea; --baixa: #e5484d; --baixa-claro: #fde4e4;
   --atencao: #b7791f; --atencao-claro: #fdf0d5;
-  --raio: 22px; --raio-p: 14px;
+  --raio: 10px; --raio-p: 8px;
 }
 * { box-sizing: border-box; }
-body { margin: 0; font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; background: var(--fundo); color: var(--txt); font-size: 14px; }
+body { margin: 0; font-family: "Archivo", "Segoe UI", Arial, sans-serif; background: var(--fundo); color: var(--txt); font-size: 14px; }
 a { color: inherit; text-decoration: none; }
 button, input, select, textarea { font: inherit; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
@@ -30,7 +30,7 @@ button, input, select, textarea { font: inherit; }
 .saldo strong { display: flex; gap: 6px; align-items: center; font-size: .95rem; }
 .saldo small { color: var(--txt3); font-size: .75rem; }
 .usuario { display: flex; align-items: center; gap: 8px; background: var(--preto); color: #fff; border-radius: 999px; padding: 4px 4px 4px 12px; margin-left: auto; }
-.usuario .av { width: 32px; height: 32px; border-radius: 50%; background: var(--roxo); display: grid; place-items: center; font-weight: 700; }
+.usuario .av { width: 32px; height: 32px; border-radius: 50%; background: var(--cobre); display: grid; place-items: center; font-weight: 700; }
 @media (min-width: 1000px) { .divisor { display: block; } .saldos { display: flex; } .usuario { margin-left: 0; } }
 
 .selo { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; font-size: .74rem; font-weight: 700; }
@@ -38,14 +38,14 @@ button, input, select, textarea { font: inherit; }
 .selo.baixa { background: var(--baixa-claro); color: var(--baixa); }
 .selo.atencao { background: var(--atencao-claro); color: var(--atencao); }
 .selo.neutro { background: var(--sup2); color: var(--txt2); }
-.selo.roxo { background: var(--roxo-claro); color: var(--roxo); }
+.selo.roxo { background: var(--cobre-claro); color: var(--cobre); }
 .selo.preto { background: var(--preto); color: #fff; }
 
 /* Trilho de navegação (direita no desktop, barra inferior no celular) */
 .trilho { background: var(--sup); border-radius: var(--raio); padding: 10px 6px; display: flex; gap: 4px; position: sticky; z-index: 20; }
 .trilho a { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; color: var(--txt2); position: relative; }
 .trilho a:hover { background: var(--sup2); color: var(--txt); }
-.trilho a.ativo { background: var(--roxo-claro); color: var(--roxo); }
+.trilho a.ativo { background: var(--cobre-claro); color: var(--cobre); }
 .trilho svg { width: 21px; height: 21px; }
 .trilho .ponto { position: absolute; top: 8px; right: 8px; width: 8px; height: 8px; border-radius: 50%; background: var(--baixa); }
 @media (max-width: 999px) {
@@ -97,7 +97,7 @@ button, input, select, textarea { font: inherit; }
 .rolavel { overflow-x: auto; }
 .tabela tr.clicavel { cursor: pointer; }
 .tabela tr.clicavel:hover td { background: var(--sup2); }
-.tabela tr.atual td { background: var(--roxo-claro); }
+.tabela tr.atual td { background: var(--cobre-claro); }
 
 /* Mercadoria (gráfico principal) */
 .grafico-topo { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
@@ -150,7 +150,7 @@ details.grupo summary::-webkit-details-marker { display: none; }
 .etapa span { color: var(--txt3); font-size: .8rem; }
 .progresso { display: flex; gap: 3px; min-width: 110px; }
 .progresso i { flex: 1; height: 6px; border-radius: 99px; background: var(--linha); }
-.progresso i.feito { background: var(--roxo); }
+.progresso i.feito { background: var(--cobre); }
 .form-linha { display: flex; gap: 6px; flex-wrap: wrap; }
 .form-linha select, .form-linha input { padding: 6px 10px; border-radius: 10px; border: 1px solid var(--linha2); background: var(--sup2); max-width: 150px; }
 
@@ -161,22 +161,22 @@ details.grupo summary::-webkit-details-marker { display: none; }
 .conversa { display: flex; flex-direction: column; gap: 8px; max-height: 520px; overflow-y: auto; padding-right: 4px; }
 .bolha { max-width: 80%; padding: 9px 13px; border-radius: 16px; white-space: pre-line; }
 .bolha.cliente { background: var(--sup2); align-self: flex-start; border-bottom-left-radius: 4px; }
-.bolha.assistente { background: var(--roxo); color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
+.bolha.assistente { background: var(--cobre); color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
 .bolha small { display: block; opacity: .7; font-size: .72rem; margin-top: 4px; }
 textarea.campo, input.campo { width: 100%; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--linha2); background: var(--sup2); }
 
 /* Mensagens */
 .msgs { grid-column: 1 / -1; }
-.msg { background: var(--sup); border-left: 4px solid var(--roxo); border-radius: 12px; padding: 10px 14px; margin-bottom: 6px; }
+.msg { background: var(--sup); border: 1px solid var(--cobre); border-radius: 12px; padding: 10px 14px; margin-bottom: 6px; }
 .msg.success { border-color: var(--alta); }
 .msg.error { border-color: var(--baixa); }
 
 /* Login */
-.tela-login { min-height: 100vh; display: grid; place-items: center; padding: 20px; background: radial-gradient(800px 400px at 70% 0%, #ddd6fe, transparent 70%), var(--fundo); }
+.tela-login { min-height: 100vh; display: grid; place-items: center; padding: 20px; background: var(--fundo); }
 .caixa-login { width: min(400px, 100%); background: var(--sup); border-radius: 28px; padding: 32px; box-shadow: 0 20px 60px rgba(0,0,0,.08); }
 .caixa-login label { display: block; font-size: .85rem; color: var(--txt2); margin: 14px 0 6px; }
 .caixa-login input { width: 100%; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--linha2); background: var(--sup2); }
-.caixa-login input:focus { outline: 2px solid var(--roxo); }
+.caixa-login input:focus { outline: 2px solid var(--cobre); }
 .caixa-login .botao { width: 100%; justify-content: center; margin-top: 20px; padding: 12px; }
 .erro { color: var(--baixa); font-size: .85rem; }
 
@@ -192,6 +192,6 @@ details.grupo summary .neutro { margin-left: auto; font-weight: 400; }
   .card { padding: 14px; border-radius: 18px; }
   .kpi .valor { font-size: 1.35rem; }
 }
-.foto-detalhe { width: 100%; height: auto; aspect-ratio: 4/3; object-fit: contain; border-radius: 16px; background: radial-gradient(circle at 50% 40%, #3b2f5c, #141317); margin: 4px 0 10px; }
-.icone-prod.foto { width: 34px; height: 26px; border-radius: 8px; background: radial-gradient(circle at 50% 40%, #3b2f5c, #141317); }
+.foto-detalhe { width: 100%; height: auto; aspect-ratio: 4/3; object-fit: contain; border-radius: 16px; background: radial-gradient(circle at 50% 40%, #24342e, #141317); margin: 4px 0 10px; }
+.icone-prod.foto { width: 34px; height: 26px; border-radius: 8px; background: radial-gradient(circle at 50% 40%, #24342e, #141317); }
 .icone-prod.foto img { width: 100%; height: 100%; object-fit: contain; filter: none; }
