@@ -1,0 +1,29 @@
+# Blueprint do Render: cria o serviço web da loja no plano gratuito.
+# No Render: New > Blueprint > escolha este repositório.
+services:
+  - type: web
+    name: nexo-eletronicos
+    runtime: python
+    plan: free
+    region: virginia
+    buildCommand: ./build.sh
+    startCommand: gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --timeout 60
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.10
+      - key: DJANGO_DEBUG
+        value: "0"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_ALLOWED_HOSTS
+        value: localhost
+      - key: ADMIN_USER
+        value: admin
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: ASSISTENTE_IA
+        value: "0"
+      - key: ASSISTENTE_MODELO
+        value: claude-opus-5-5
+      - key: ANTHROPIC_API_KEY
+        sync: false

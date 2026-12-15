@@ -56,6 +56,17 @@ Abra http://127.0.0.1:8000 para a loja e http://127.0.0.1:8000/painel/ para o pa
 
 `popular_loja` gera 12 meses de vendas com sazonalidade (Black Friday e Natal fortes, janeiro e fevereiro fracos), despesas mensais e reposições de estoque, para o painel ter meses de lucro e de déficit.
 
+## Publicar no Render (plano gratuito)
+
+O repositório já vem pronto para o [Render](https://render.com): `render.yaml` descreve o serviço e `build.sh` instala as dependências, junta os arquivos estáticos (servidos pelo WhiteNoise) e cria o banco de demonstração.
+
+1. Crie uma conta no Render e conecte o GitHub.
+2. Clique em **New > Blueprint** e escolha este repositório.
+3. Preencha `ADMIN_PASSWORD` com a senha do painel. `ANTHROPIC_API_KEY` é opcional: deixe vazio para o assistente funcionar no modo demo.
+4. Confirme. Em alguns minutos a loja fica em `https://nexo-eletronicos.onrender.com` (ou outro nome, se esse já estiver em uso).
+
+**Como a demo se comporta no plano gratuito:** o serviço adormece depois de 15 minutos sem visitas e leva cerca de um minuto para acordar no próximo acesso. O disco não é permanente, então pedidos, contas e avaliações feitos no site somem quando ele reinicia. A loja sempre volta aos dados de demonstração gerados no build, o que é o comportamento desejado para um portfólio.
+
 ## Assistente virtual com IA
 
 Sem configuração, a assistente roda em **modo demo**: responde por regras (produtos, frete, pagamento, trocas e status do pedido pelo código `PED-…`).
