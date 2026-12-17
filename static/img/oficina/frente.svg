@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+  <!-- Primeiro plano da Oficina da Lumi: a bancada de atendimento fica na frente da Lumi. -->
+  <!-- bancada de atendimento (frente) -->
+  <g stroke="#0e1311" stroke-width="3" stroke-linejoin="round">
+    <rect x="430" y="654" width="770" height="30" rx="4" fill="#8a949f"/>
+    <rect x="430" y="654" width="770" height="8" rx="3" fill="#c7cdd3"/>
+    <ellipse cx="690" cy="658" rx="150" ry="7" fill="#fff1c4" stroke="none" opacity=".55"/>
+    <rect x="444" y="684" width="756" height="216" fill="#15211d"/>
+    <path d="M444 720H1200" stroke="#26372f"/>
+    <!-- trilhas de cobre na frente do balcão -->
+    <path d="M470 760h120v40h160v-26h120v52h150v-30h160" fill="none" stroke="#b8642c" stroke-width="4"/>
+    <circle cx="590" cy="760" r="7" fill="#f0a875"/><circle cx="750" cy="774" r="7" fill="#f0a875"/><circle cx="1020" cy="826" r="7" fill="#f0a875"/>
+    <rect x="652" y="810" width="148" height="44" rx="6" fill="#e08a4f"/>
+  </g>
+  <text x="726" y="840" text-anchor="middle" font-family="Archivo, Arial, sans-serif" font-weight="800" font-size="20" fill="#1a0f08" style="font-stretch:112%">NEXO</text>
+
+  <!-- coisas espalhadas na bancada -->
+  <g stroke="#0e1311" stroke-width="3" stroke-linejoin="round">
+    <!-- smartphone aberto com peças -->
+    <rect x="1110" y="640" width="30" height="14" rx="3" fill="#1a1f1d"/>
+    <rect x="1144" y="646" width="14" height="8" rx="2" fill="#e08a4f"/>
+    <circle cx="1168" cy="650" r="4" fill="#a9b2ad"/>
+  </g>
+</svg>

@@ -1,0 +1,19 @@
+{% load static %}<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <meta name="theme-color" content="#0e1311">
+  <title>{% block titulo %}Oficina da Lumi · Nexo Eletrônicos{% endblock %}</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23e08a4f'/><text x='16' y='22' font-size='18' text-anchor='middle' fill='%231a0f08' font-family='Arial' font-weight='700'>N</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap">
+  <link rel="stylesheet" href="{% static 'css/oficina.css' %}?v=1">
+</head>
+<body class="{% block corpo %}{% endblock %}">
+{% block conteudo %}{% endblock %}
+{% block scripts %}{% endblock %}
+</body>
+</html>
