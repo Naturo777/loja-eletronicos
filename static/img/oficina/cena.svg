@@ -1,0 +1,143 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+  <!-- Oficina da Lumi: garagem-oficina da Nexo à noite. Arte 2D chapada, contorno escuro de 3 px.
+       Da esquerda pra direita: porta de enrolar aberta para a calçada (com a van de entregas),
+       bancada lateral, parede de ferramentas, a bancada de atendimento e a ponta do projetor. -->
+  <defs>
+    <pattern id="furos" width="22" height="22" patternUnits="userSpaceOnUse">
+      <rect width="22" height="22" fill="#5a4330"/>
+      <circle cx="11" cy="11" r="2.6" fill="#33251a"/>
+    </pattern>
+    <pattern id="tijolo" width="80" height="40" patternUnits="userSpaceOnUse">
+      <rect width="80" height="40" fill="#18201d"/>
+      <path d="M0 .5H80M0 20.5H80M.5 0V20M40.5 20V40" stroke="#121815" stroke-width="2"/>
+    </pattern>
+    <pattern id="ripas" width="12" height="12" patternUnits="userSpaceOnUse">
+      <rect width="12" height="12" fill="#6b4a2e"/>
+      <path d="M0 6.5H12" stroke="#5c3f27" stroke-width="1.5"/>
+    </pattern>
+  </defs>
+
+  <!-- parede -->
+  <rect width="1200" height="900" fill="url(#tijolo)"/>
+  <!-- calha de luz do teto -->
+  <g stroke="#0e1311" stroke-width="3">
+    <rect x="520" y="24" width="300" height="16" rx="4" fill="#3a443f"/>
+    <rect x="534" y="38" width="272" height="8" rx="3" fill="#f6e6b8"/>
+  </g>
+
+  <!-- porta de enrolar aberta: rua à noite -->
+  <g stroke="#0e1311" stroke-width="3" stroke-linejoin="round">
+    <rect x="28" y="150" width="404" height="500" fill="#0f2226"/>
+  </g>
+  <g>
+    <circle cx="96" cy="214" r="2" fill="#e9f3ef"/><circle cx="168" cy="250" r="1.5" fill="#e9f3ef" opacity=".7"/>
+    <circle cx="250" cy="206" r="2" fill="#e9f3ef"/><circle cx="330" cy="236" r="1.5" fill="#e9f3ef" opacity=".7"/>
+    <circle cx="392" cy="212" r="1.5" fill="#e9f3ef"/>
+    <!-- prédios ao longe -->
+    <path d="M30 470V380H90V340H150V410H200V360H260V420H330V350H380V400H430V470Z" fill="#152d31"/>
+    <g fill="#e0b25f" opacity=".75"><rect x="104" y="356" width="10" height="12"/><rect x="226" y="376" width="10" height="12"/><rect x="346" y="368" width="10" height="12"/><rect x="58" y="398" width="10" height="12"/></g>
+  </g>
+  <!-- poste -->
+  <g stroke="#0e1311" stroke-width="3" stroke-linejoin="round">
+    <path d="M396 560V292q0-20 -20-20h-34" fill="none" stroke-width="8" stroke="#0e1311"/>
+    <path d="M396 560V292q0-20 -20-20h-34" fill="none" stroke-width="4" stroke="#55605a"/>
+    <path d="M318 270h38l-6 12h-26z" fill="#55605a"/>
+  </g>
+  <path d="M324 282 L280 560 L410 560 L350 282Z" fill="#f6e6b8" opacity=".1"/>
+  <!-- calçada e meio-fio -->
+  <g stroke="#0e1311" stroke-width="3">
+    <rect x="28" y="584" width="404" height="66" fill="#4b524e"/>
+    <path d="M28 584H432" stroke-width="5" stroke="#6d7570"/>
+    <rect x="28" y="560" width="404" height="24" fill="#1a1f1d"/>
+  </g>
+  <!-- van de entregas da Nexo -->
+  <g stroke="#0e1311" stroke-width="3" stroke-linejoin="round">
+    <path d="M52 566V438q0-16 16-16h214q10 0 16 8l42 56q6 8 6 18v62z" fill="#1f5e3a"/>
+    <path d="M300 436l34 46h-52v-46z" fill="#9fd3c7"/>
+    <path d="M52 520H346" fill="none" stroke="#e08a4f" stroke-width="10"/>
+    <path d="M52 520H346" fill="none" stroke="#0e1311" stroke-width="3" transform="translate(0 6)"/>
+    <rect x="70" y="446" width="44" height="44" rx="8" fill="#e08a4f"/>
+    <path d="M82 480V456l20 24V456" fill="none" stroke="#1a0f08" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="112" cy="566" r="24" fill="#1a1f1d"/><circle cx="112" cy="566" r="9" fill="#8a948e"/>
+    <circle cx="292" cy="566" r="24" fill="#1a1f1d"/><circle cx="292" cy="566" r="9" fill="#8a948e"/>
+    <rect x="334" y="500" width="14" height="10" rx="3" fill="#f6e6b8"/>
+  </g>
+  <text x="128" y="477" font-family="Archivo, Arial, sans-serif" font-weight="800" font-size="26" letter-spacing="1" fill="#eef2ef" style="font-stretch:112%">NEXO</text>
+  <text x="128" y="500" font-family="Archivo, Arial, sans-serif" font-weight="600" font-size="13" fill="#b9e8cc">entregas</text>
+  <!-- porta enrolada no topo -->
+  <g stroke="#0e1311" stroke-width="3">
+    <rect x="20" y="136" width="420" height="40" rx="4" fill="#7b837e"/>
+    <path d="M20 150H440M20 162H440" stroke-width="2"/>
+    <rect x="20" y="640" width="420" height="14" fill="#3a403c"/>
+    <rect x="14" y="136" width="16" height="520" fill="#3a403c"/>
+    <rect x="430" y="136" width="16" height="520" fill="#3a403c"/>
+  </g>
+
+  <!-- parede de ferramentas (pegboard) -->
+  <g stroke="#0e1311" stroke-width="3" stroke-linejoin="round">
+    <rect x="478" y="96" width="364" height="330" rx="4" fill="url(#furos)"/>
+    <!-- chave inglesa -->
+    <path d="M520 140l58 58" stroke-width="14" stroke="#0e1311" stroke-linecap="round"/>
+    <path d="M520 140l58 58" stroke-width="8" stroke="#a9b2ad" stroke-linecap="round"/>
+    <circle cx="514" cy="134" r="14" fill="#a9b2ad"/><path d="M508 120l8 8" stroke-width="6" stroke="#5a4330"/>
+    <!-- rolo de fio de cobre -->
+    <circle cx="656" cy="160" r="38" fill="#e08a4f"/><circle cx="656" cy="160" r="26" fill="none" stroke="#b8642c" stroke-width="4"/><circle cx="656" cy="160" r="12" fill="#5a4330"/>
+    <!-- ferro de solda -->
+    <path d="M736 128h70l12 8-12 8h-70z" fill="#1f5e3a"/><path d="M818 136h18" stroke-width="4"/>
+    <path d="M736 136h-26" stroke="#e08a4f" stroke-width="5"/>
+    <!-- alicate -->
+    <path d="M540 268l26 60M584 268l-26 60" stroke-width="12" stroke="#0e1311" stroke-linecap="round"/>
+    <path d="M540 268l26 60M584 268l-26 60" stroke-width="7" stroke="#e08a4f" stroke-linecap="round"/>
+    <circle cx="562" cy="262" r="10" fill="#a9b2ad"/>
+    <!-- placa de circuito pendurada -->
+    <rect x="626" y="240" width="120" height="84" rx="6" fill="#1f5e3a"/>
+    <path d="M640 262h34v20h40M640 300h22v-14M700 300h32" fill="none" stroke="#e08a4f" stroke-width="3"/>
+    <rect x="684" y="276" width="26" height="18" fill="#1a1f1d"/>
+    <circle cx="640" cy="262" r="4" fill="#f0a875"/><circle cx="732" cy="300" r="4" fill="#f0a875"/>
+    <!-- multímetro -->
+    <rect x="770" y="230" width="52" height="86" rx="8" fill="#f0c04a"/>
+    <rect x="780" y="242" width="32" height="20" rx="2" fill="#b9e8cc"/>
+    <circle cx="796" cy="288" r="12" fill="#1a1f1d"/>
+    <path d="M784 316c-6 24 -24 30 -36 50" fill="none" stroke="#b23a48" stroke-width="4"/>
+    <path d="M808 316c4 30 20 34 16 60" fill="none" stroke="#1a1f1d" stroke-width="4"/>
+  </g>
+  <!-- placa "Oficina da Lumi" -->
+  <g stroke="#0e1311" stroke-width="3">
+    <rect x="884" y="50" width="276" height="74" rx="8" fill="#0e1311"/>
+    <rect x="892" y="58" width="260" height="58" rx="5" fill="#15211d" stroke="#e08a4f" stroke-width="2"/>
+  </g>
+  <text x="1022" y="95" text-anchor="middle" font-family="Archivo, Arial, sans-serif" font-weight="800" font-size="25" fill="#f0a875" style="font-stretch:112%">Oficina da Lumi</text>
+
+
+  <!-- chão -->
+  <rect x="0" y="650" width="1200" height="250" fill="#262b29"/>
+  <path d="M0 650H1200" stroke="#0e1311" stroke-width="4"/>
+  <ellipse cx="200" cy="820" rx="120" ry="18" fill="#1d2120"/>
+  <!-- cabos no chão -->
+  <path d="M360 760c60 30 120 -20 190 10s100 40 160 10" fill="none" stroke="#0e1311" stroke-width="9" stroke-linecap="round"/>
+  <path d="M360 760c60 30 120 -20 190 10s100 40 160 10" fill="none" stroke="#e08a4f" stroke-width="4" stroke-linecap="round"/>
+
+  <!-- bancada lateral (esquerda, na frente da porta) -->
+  <g stroke="#0e1311" stroke-width="3" stroke-linejoin="round">
+    <rect x="20" y="668" width="380" height="24" rx="4" fill="url(#ripas)"/>
+    <rect x="40" y="690" width="22" height="190" fill="#3b2a1c"/>
+    <rect x="358" y="690" width="22" height="190" fill="#3b2a1c"/>
+    <rect x="62" y="812" width="296" height="12" fill="#3b2a1c"/>
+    <!-- caixa de peças embaixo -->
+    <rect x="96" y="760" width="110" height="52" rx="4" fill="#b23a48"/>
+    <rect x="110" y="748" width="82" height="12" rx="3" fill="#7d2632"/>
+    <!-- notebook aberto em cima -->
+    <path d="M60 668l12-64h100l-6 64z" fill="#3a443f"/>
+    <path d="M72 610h92l-5 50h-92z" fill="#9fd3c7"/>
+    <path d="M80 622h46M78 634h62M76 646h38" stroke="#1f5e3a" stroke-width="3"/>
+    <path d="M52 668h128" stroke-width="6"/>
+    <!-- smartphone desmontado -->
+    <rect x="200" y="656" width="34" height="12" rx="3" fill="#1a1f1d"/>
+    <rect x="240" y="660" width="16" height="8" rx="2" fill="#e08a4f"/>
+    <!-- headphone em cima -->
+    <path d="M300 666v-22a30 30 0 0 1 60 0v22" fill="none" stroke-width="8"/>
+    <path d="M300 666v-22a30 30 0 0 1 60 0v22" fill="none" stroke="#4a524e" stroke-width="4"/>
+    <rect x="290" y="644" width="18" height="26" rx="6" fill="#1f5e3a"/><rect x="352" y="644" width="18" height="26" rx="6" fill="#1f5e3a"/>
+  </g>
+
+</svg>

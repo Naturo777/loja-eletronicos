@@ -1,9 +1,16 @@
 import json
 
 from django.conf import settings
+from django.contrib import messages
 from django.http import HttpResponse, HttpResponseForbidden, JsonResponse
+from django.shortcuts import render
+from django.urls import reverse
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods, require_POST
+
+from loja import servicos
+from loja.forms import RastreioForm
+from loja.models import Categoria, Pedido, Produto
 
 from . import whatsapp
 from .models import MensagemAtendimento
@@ -54,3 +61,121 @@ def whatsapp_webhook(request):
         msg.enviado = whatsapp.enviar_texto(numero, resposta)
         msg.save(update_fields=["enviado"])
     return HttpResponse("ok")  # a Meta exige 200 rápido
+
+
+# ---------- Oficina da Lumi ----------
+# A oficina é a versão "de cenário" do atendimento: a Lumi monta o pedido com o cliente,
+# projeta a revisão na tela holográfica e, ao confirmar, deixa o carrinho pronto para o checkout.
+
+def _catalogo_oficina():
+    categorias = []
+    for c in Categoria.objects.order_by("nome"):
+        produtos = [
+            {
+                "id": p.id, "nome": p.nome, "preco": float(p.preco_venda), "estoque": p.estoque,
+                "imagem": p.imagem_url, "url": p.get_absolute_url(),
+            }
+            for p in c.produtos.filter(ativo=True).order_by("-destaque", "preco_venda")
+        ]
+        if produtos:
+            categorias.append({"nome": c.nome, "slug": c.slug, "produtos": produtos})
+    return categorias
+
+
+def oficina(request):
+    return render(request, "assistente/oficina.html", {
+        "dados_oficina": {
+            "categorias": _catalogo_oficina(),
+            "frete": {
+                "gratisAPartir": float(servicos.FRETE_GRATIS_A_PARTIR),
+                "porUf": {uf: float(v) for uf, v in servicos.FRETE_POR_UF.items()},
+                "padrao": float(servicos.FRETE_PADRAO),
+            },
+            "urls": {
+                "mensagem": reverse("assistente:chat"),
+                "carrinho": reverse("assistente:oficina_carrinho"),
+                "rastreio": reverse("assistente:oficina_rastreio"),
+            },
+        },
+    })
+
+
+@require_POST
+def oficina_carrinho(request):
+    """Recebe o pedido montado com a Lumi e o coloca no carrinho da sessão (substitui o anterior)."""
+    try:
+        itens = json.loads(request.body or b"{}").get("itens", [])
+    except json.JSONDecodeError:
+        return JsonResponse({"erro": "JSON inválido"}, status=400)
+    if not isinstance(itens, list) or not itens:
+        return JsonResponse({"erro": "O pedido está vazio."}, status=400)
+    pedidos = {}
+    for item in itens[:30]:
+        try:
+            pid, qtd = int(item.get("id")), int(item.get("quantidade", 1))
+        except (TypeError, ValueError, AttributeError):
+            return JsonResponse({"erro": "Item inválido."}, status=400)
+        if qtd > 0:
+            pedidos[pid] = pedidos.get(pid, 0) + qtd
+    produtos = Produto.objects.in_bulk(list(pedidos))
+    carrinho, faltou = {}, []
+    for pid, qtd in pedidos.items():
+        p = produtos.get(pid)
+        if not p or not p.ativo or p.estoque == 0:
+            faltou.append(p.nome if p else str(pid))
+            continue
+        if qtd > p.estoque:
+            faltou.append(p.nome)
+        carrinho[str(pid)] = min(qtd, p.estoque)
+    if not carrinho:
+        return JsonResponse({"erro": "Os produtos escolhidos acabaram de esgotar.", "faltou": faltou}, status=409)
+    request.session["carrinho"] = carrinho
+    return JsonResponse({"checkout": reverse("loja:checkout"), "faltou": faltou})
+
+
+ETAPAS_RASTREIO = [
+    ("Pedido aprovado", "O pagamento foi confirmado e o pedido entrou na oficina."),
+    ("Separado na bancada", "Os produtos foram conferidos, testados e embalados."),
+    ("Saiu na van da Nexo", "O pacote deixou a oficina."),
+    ("Em trânsito", "A caminho da sua cidade."),
+    ("Entregue", "O pacote chegou ao endereço."),
+]
+
+
+def oficina_rastreio(request):
+    form = RastreioForm(request.GET or None)
+    pedido = None
+    if request.GET and form.is_valid():
+        pedido = (Pedido.objects.prefetch_related("itens__produto")
+                  .filter(codigo__iexact=form.cleaned_data["codigo"], email__iexact=form.cleaned_data["email"]).first())
+        if not pedido:
+            messages.error(request, "Não encontrei um pedido com esse código e e-mail. Confira o e-mail de confirmação.")
+    etapas = []
+    if pedido and pedido.etapa >= 0:
+        for i, (titulo, texto) in enumerate(ETAPAS_RASTREIO):
+            estado = "feito" if i < pedido.etapa else "atual" if i == pedido.etapa else "proximo"
+            if pedido.status == "entregue" and i == 4:
+                estado = "feito"
+            detalhe = ""
+            if i == 0:
+                detalhe = f"{pedido.criado_em:%d/%m/%Y}"
+            elif i == 3 and pedido.codigo_rastreio:
+                detalhe = f"{pedido.transportadora} · {pedido.codigo_rastreio}".strip(" ·")
+            elif i == 4:
+                if pedido.entregue_em:
+                    detalhe = f"{pedido.cidade}/{pedido.uf} · {pedido.entregue_em:%d/%m/%Y}"
+                elif pedido.previsao_entrega:
+                    detalhe = f"{pedido.cidade}/{pedido.uf} · previsão {pedido.previsao_entrega:%d/%m/%Y}"
+            etapas.append({"titulo": titulo, "texto": texto, "estado": estado, "detalhe": detalhe})
+    # Trilhas entre as ilhas (viewBox 800×40): acesa até a etapa atual, com corrente na que está em andamento.
+    trilhas = []
+    for i in range(len(etapas) - 1):
+        x = i * 200
+        fundo = 30 if i % 2 == 0 else 20
+        d = f"M{x} 1H{x + 46}V{fundo}H{x + 154}V1H{x + 200}"
+        seguinte = etapas[i + 1]["estado"]
+        estado = "acesa" if seguinte in ("feito", "atual") else "corrente" if etapas[i]["estado"] == "atual" else "base"
+        trilhas.append({"d": d, "estado": estado})
+    return render(request, "assistente/oficina_rastreio.html", {
+        "form": form, "pedido": pedido, "etapas": etapas, "trilhas": trilhas,
+    })

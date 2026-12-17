@@ -25,6 +25,7 @@
       <a href="{% url 'loja:catalogo' %}" {% if u == 'catalogo' or u == 'categoria' %}class="ativo"{% endif %}>Produtos</a>
       <a href="{% url 'loja:avaliacoes' %}" {% if u == 'avaliacoes' %}class="ativo"{% endif %}>Avaliações</a>
       <a href="{% url 'loja:rastrear' %}" {% if u == 'rastrear' %}class="ativo"{% endif %}>Rastrear pedido</a>
+      <a href="{% url 'assistente:oficina' %}">Oficina da Lumi</a>
     </nav>
     {% endwith %}
     <div class="acoes">
@@ -60,6 +61,7 @@
     <a href="{% url 'loja:catalogo' %}">Produtos</a>
     <a href="{% url 'loja:avaliacoes' %}">Avaliações e feedback</a>
     <a href="{% url 'loja:rastrear' %}">Rastrear pedido</a>
+    <a href="{% url 'assistente:oficina' %}">Oficina da Lumi</a>
     <a href="{% url 'loja:carrinho' %}">Carrinho</a>
     {% if user.is_authenticated %}<a href="{% url 'loja:minha_conta' %}">Meus pedidos</a>{% else %}<a href="{% url 'loja:entrar' %}">Entrar ou criar conta</a>{% endif %}
   </div>
@@ -115,6 +117,7 @@
     <input aria-label="Sua mensagem" placeholder="Digite sua dúvida…" autocomplete="off" maxlength="500">
     <button class="btn btn-roxo" type="submit">Enviar</button>
   </form>
+  <a class="chat-whats" href="{% url 'assistente:oficina' %}">Monte seu pedido com a Lumi na oficina →</a>
   <a class="chat-whats" href="https://wa.me/{{ whatsapp_loja }}?text=Ol%C3%A1%2C%20vim%20pelo%20site" target="_blank" rel="noopener">Prefere o WhatsApp? Continue por lá →</a>
 </section>
 <script src="{% static 'js/loja.js' %}?v=11" defer></script>

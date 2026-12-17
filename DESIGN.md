@@ -63,6 +63,16 @@ Archivo em tudo. Títulos e marca com `font-stretch: 112%`.
 
 Cantos de 6 a 12 px. Pílulas só em filtros e etiquetas.
 
+## Oficina da Lumi
+
+Arte 2D chapada com contorno escuro de 3 px (`#0e1311`), no clima de desenho animado: garagem-oficina à noite com porta de enrolar aberta para a calçada (onde fica a van verde da Nexo), parede de ferramentas, bancada de aço e cabos de cobre. Desenhos originais em `static/img/oficina/` (fundo e primeiro plano separados para a Lumi ficar atrás da bancada).
+
+- **Lumi**: lâmpada de vidro creme com rosca de cobre; o filamento vira o sorriso. Humores por `data-humor`: `ocioso` (pisca de vez em quando), `pensando` (filamento tremeluz), `escrevendo` (inclina para a tela), `feliz` (pedido confirmado, olhos fechados e luz mais forte) e `pausada` (luz apagada depois de um xingamento). O halo é chapado, sem desfoque: é a luz dela, não enfeite.
+- **Tela holográfica**: o único elemento de cor fria (`#7ff0d0`), com linhas de varredura e cantos chanfrados. Pisca ao ser atualizada, como uma projeção. Mostra o pedido e o botão "Confirmar pedido".
+- **Terminal de rastreio**: monitor de tubo creme na bancada que leva à área de rastreio; o radar gira e o cursor pisca.
+- **Rastreio**: a tela do monitor em verde de fósforo; a linha do tempo é um circuito (ilhas de solda e trilhas ortogonais em cobre). No celular ele vira vertical.
+- Com movimento reduzido, radar, cursor, corrente nas trilhas, LED, piscar da tela e respiração da Lumi ficam parados.
+
 ## Do's and Don'ts
 
 - Não faça: texto em degradê, brilho radial atrás da abertura, faixa lateral nas mensagens, "✓" em texto como ícone (use o ponto de solda), roxo.

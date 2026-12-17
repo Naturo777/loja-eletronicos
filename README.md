@@ -16,6 +16,8 @@ Loja de eletrônicos completa, feita como projeto de portfólio: vitrine para o 
 - Rastreio do pedido por código + e-mail, com linha do tempo da entrega
 - Aba de avaliações e feedback da loja (elogio, sugestão, reclamação) com respostas da equipe
 - Assistente virtual "Lumi" (chat flutuante) e atalho para o WhatsApp
+- **Oficina da Lumi** (`/oficina/`): atendimento guiado num cenário 2D de garagem-oficina. A Lumi, uma lâmpada atrás da bancada, pergunta o nome, mostra os produtos por seção, projeta o pedido numa tela holográfica (itens, frete pela UF, total e valor no Pix) e, ao confirmar, deixa o carrinho pronto e leva ao checkout. Fora dos botões ela responde pela mesma API do chat; xingamentos pausam o atendimento. No celular, a conversa ocupa a tela e a tela holográfica vira um cartão
+- **Área de rastreio** (`/oficina/rastreio/`): com o código do pedido e o e-mail, a linha do tempo da entrega aparece como um circuito: ilhas de solda ligadas por trilhas de cobre, acesas até a etapa atual, com um LED verde piscando onde o pacote está
 
 **Painel do administrador** (`/painel/`, só para usuários da equipe)
 - **Contabilidade:** receita, custos, lucro ou déficit e ticket médio de 7, 30 ou 90 dias, comparados ao período anterior; demonstrativo do resultado; lucros e déficits por mês; receita por categoria; despesas por categoria
