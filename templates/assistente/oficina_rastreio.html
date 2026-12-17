@@ -64,6 +64,14 @@
             </ol>
           </div>
           {% endif %}
+          {% if eventos %}
+          <div class="correios-log">
+            <h3>Registro dos Correios</h3>
+            <ol>
+              {% for ev in eventos %}<li><time>{{ ev.data_hora|date:"d/m H:i" }}</time> <span>{{ ev.descricao }}{% if ev.local %} · {{ ev.local }}{% endif %}{% if ev.detalhe %}<em>{{ ev.detalhe }}</em>{% endif %}</span></li>{% endfor %}
+            </ol>
+          </div>
+          {% endif %}
           <ul class="pedido-itens">
             {% for i in pedido.itens.all %}<li><span>{{ i.quantidade }}× {{ i.produto.nome }}</span><span>{{ i.total|brl }}</span></li>{% endfor %}
             <li class="total"><span>Total com frete</span><span>{{ pedido.total|brl }}</span></li>

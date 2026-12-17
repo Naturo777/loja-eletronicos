@@ -27,3 +27,9 @@ services:
         value: claude-opus-5-5
       - key: ANTHROPIC_API_KEY
         sync: false
+      - key: CORREIOS_USUARIO
+        sync: false
+      - key: CORREIOS_CODIGO_ACESSO
+        sync: false
+      - key: CORREIOS_CARTAO_POSTAGEM
+        sync: false

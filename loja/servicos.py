@@ -1,4 +1,5 @@
 """Regras de negócio da loja: carrinho, pedidos e estoque."""
+import logging
 import random
 import string
 from datetime import timedelta
@@ -75,3 +76,70 @@ def criar_pedido(dados_cliente, itens, canal="site", quando=None):
         )
         registrar_movimento(p, MovimentoEstoque.SAIDA, i["quantidade"], f"Venda {pedido.codigo}", quando)
     return pedido
+
+
+# ---------- Correios ----------
+
+ORDEM_STATUS = ["pago", "separacao", "enviado", "transito", "entregue"]
+
+
+def usa_correios(pedido):
+    from . import correios
+    return (correios.ativo() and pedido.status not in ("cancelado", "entregue")
+            and "correios" in (pedido.transportadora or "").lower()
+            and correios.codigo_valido(pedido.codigo_rastreio))
+
+
+def sincronizar_correios(pedido, forcar=False):
+    """Busca os eventos nos Correios, grava os novos e avança o status do pedido.
+
+    Nunca volta o status para trás nem mexe em pedido cancelado. Devolve a
+    quantidade de eventos novos. Levanta correios.CorreiosErro se a API falhar.
+    """
+    from django.conf import settings
+
+    from . import correios
+    from .models import EventoRastreio
+
+    if not usa_correios(pedido):
+        return 0
+    agora = timezone.now()
+    if (not forcar and pedido.rastreio_consultado_em
+            and agora - pedido.rastreio_consultado_em < timedelta(minutes=settings.CORREIOS_INTERVALO_MIN)):
+        return 0
+    eventos = correios.rastrear(pedido.codigo_rastreio)
+    novos = 0
+    for e in eventos:
+        _, criado = EventoRastreio.objects.get_or_create(
+            pedido=pedido, codigo=e.codigo, tipo=e.tipo, data_hora=e.data_hora,
+            defaults={"descricao": e.descricao[:200], "detalhe": e.detalhe[:200], "local": e.local[:120]},
+        )
+        novos += criado
+
+    novo_status = pedido.status
+    if any(e.entregue for e in eventos):
+        novo_status = "entregue"
+    elif any(e.codigo not in correios.POSTADO for e in eventos):
+        novo_status = "transito"
+    elif eventos:
+        novo_status = "enviado"
+    campos = ["rastreio_consultado_em"]
+    pedido.rastreio_consultado_em = agora
+    if ORDEM_STATUS.index(novo_status) > ORDEM_STATUS.index(pedido.status):
+        pedido.status = novo_status
+        campos.append("status")
+        if novo_status == "entregue":
+            entrega = next(e for e in reversed(eventos) if e.entregue)
+            pedido.entregue_em = timezone.localdate(entrega.data_hora)
+            campos.append("entregue_em")
+    pedido.save(update_fields=campos)
+    return novos
+
+
+def sincronizar_correios_silencioso(pedido):
+    """Para as páginas do cliente: se os Correios falharem, mostra o que já temos."""
+    from . import correios
+    try:
+        sincronizar_correios(pedido)
+    except correios.CorreiosErro as e:
+        logging.getLogger("loja.correios").warning("Rastreio %s: %s", pedido.codigo, e)

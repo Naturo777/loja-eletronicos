@@ -141,6 +141,8 @@ class Pedido(models.Model):
     previsao_entrega = models.DateField(null=True, blank=True)
     entregue_em = models.DateField(null=True, blank=True)
     canal = models.CharField(max_length=10, default="site", choices=[("site", "Site"), ("whatsapp", "WhatsApp")])
+    rastreio_consultado_em = models.DateTimeField(null=True, blank=True,
+                                                  help_text="Última consulta à API dos Correios")
     criado_em = models.DateTimeField()
 
     class Meta:
@@ -162,6 +164,25 @@ class Pedido(models.Model):
         """Posição na linha do tempo de entrega (0 a 4); -1 se cancelado."""
         ordem = ["pago", "separacao", "enviado", "transito", "entregue"]
         return ordem.index(self.status) if self.status in ordem else -1
+
+
+class EventoRastreio(models.Model):
+    """Evento de rastreio vindo da API Rastro dos Correios."""
+    pedido = models.ForeignKey(Pedido, on_delete=models.CASCADE, related_name="eventos_rastreio")
+    codigo = models.CharField(max_length=5)
+    tipo = models.CharField(max_length=3)
+    descricao = models.CharField(max_length=200)
+    detalhe = models.CharField(max_length=200, blank=True)
+    local = models.CharField(max_length=120, blank=True)
+    data_hora = models.DateTimeField()
+
+    class Meta:
+        ordering = ["-data_hora"]
+        constraints = [models.UniqueConstraint(fields=["pedido", "codigo", "tipo", "data_hora"],
+                                               name="evento_rastreio_unico")]
+
+    def __str__(self):
+        return f"{self.pedido.codigo} · {self.descricao}"
 
 
 class ItemPedido(models.Model):

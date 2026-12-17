@@ -14,6 +14,7 @@ urlpatterns = [
     path("mercadoria/<int:produto_id>/estoque/", views.repor_estoque, name="repor_estoque"),
     path("entregas/", views.entregas, name="entregas"),
     path("entregas/<int:pedido_id>/", views.atualizar_entrega, name="atualizar_entrega"),
+    path("entregas/<int:pedido_id>/correios/", views.consultar_correios, name="consultar_correios"),
     path("avaliacoes/", views.avaliacoes, name="avaliacoes"),
     path("avaliacoes/<int:avaliacao_id>/moderar/", views.moderar_avaliacao, name="moderar_avaliacao"),
     path("feedback/<int:feedback_id>/responder/", views.responder_feedback, name="responder_feedback"),

@@ -20,6 +20,7 @@ from django.views.decorators.http import require_POST
 from assistente.models import MensagemAtendimento
 from assistente.views import atender
 from loja.models import Avaliacao, Feedback, MovimentoEstoque, Pedido, Produto
+from loja import correios, servicos
 from loja.servicos import registrar_movimento
 
 from . import financeiro, mercadoria, planilha
@@ -144,7 +145,7 @@ def entregas(request):
         "contagem": [(cod, rot, abertos.filter(status=cod).count()) for cod, rot in Pedido.STATUS[:4]],
         "atrasados": abertos.filter(previsao_entrega__lt=hoje).count(),
         "pontualidade": round(no_prazo / entregues30.count() * 100) if entregues30.count() else None,
-        "STATUS": Pedido.STATUS,
+        "STATUS": Pedido.STATUS, "correios_ativo": correios.ativo(),
     })
 
 
@@ -157,9 +158,40 @@ def atualizar_entrega(request, pedido_id):
         ped.status = novo
         ped.codigo_rastreio = request.POST.get("codigo_rastreio", ped.codigo_rastreio).strip()
         ped.transportadora = request.POST.get("transportadora", ped.transportadora).strip()
+        if not ped.transportadora and correios.codigo_valido(ped.codigo_rastreio):
+            ped.transportadora = "Correios"  # código válido dos Correios
         ped.entregue_em = timezone.localdate() if novo == "entregue" and not ped.entregue_em else ped.entregue_em
         ped.save()
         messages.success(request, f"Pedido {ped.codigo} atualizado para {ped.get_status_display()}.")
+        _consultar_correios(request, ped)
+    voltar = request.POST.get("voltar", "")
+    if url_has_allowed_host_and_scheme(voltar, allowed_hosts={request.get_host()}):
+        return redirect(voltar)
+    return redirect("painel:entregas")
+
+
+def _consultar_correios(request, ped):
+    if not servicos.usa_correios(ped):
+        return
+    try:
+        novos = servicos.sincronizar_correios(ped, forcar=True)
+    except correios.CorreiosErro as e:
+        messages.error(request, f"Correios ({ped.codigo_rastreio}): {e}")
+        return
+    ped.refresh_from_db()
+    messages.success(request, f"Correios: {novos} evento(s) novo(s) para {ped.codigo}, agora {ped.get_status_display()}.")
+
+
+@admin_required
+@require_POST
+def consultar_correios(request, pedido_id):
+    ped = get_object_or_404(Pedido, id=pedido_id)
+    if not correios.ativo():
+        messages.error(request, "Correios não configurados: preencha as credenciais CORREIOS_* no .env.")
+    elif not servicos.usa_correios(ped):
+        messages.error(request, f"{ped.codigo}: precisa ser Correios, com código válido dos Correios e ainda não entregue.")
+    else:
+        _consultar_correios(request, ped)
     voltar = request.POST.get("voltar", "")
     if url_has_allowed_host_and_scheme(voltar, allowed_hosts={request.get_host()}):
         return redirect(voltar)

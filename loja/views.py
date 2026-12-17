@@ -147,8 +147,11 @@ def rastrear(request):
                   .filter(codigo__iexact=form.cleaned_data["codigo"], email__iexact=form.cleaned_data["email"]).first())
         if not pedido:
             messages.error(request, "Não encontramos um pedido com esse código e e-mail.")
+        else:
+            servicos.sincronizar_correios_silencioso(pedido)
     etapas = ["Pagamento confirmado", "Em separação", "Enviado", "Em trânsito", "Entregue"]
-    return render(request, "loja/rastrear.html", {"form": form, "pedido": pedido, "etapas": etapas})
+    eventos = pedido.eventos_rastreio.all() if pedido else []
+    return render(request, "loja/rastrear.html", {"form": form, "pedido": pedido, "etapas": etapas, "eventos": eventos})
 
 
 def avaliacoes(request):
