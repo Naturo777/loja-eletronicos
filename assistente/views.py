@@ -13,6 +13,7 @@ from loja.forms import UFS, RastreioForm
 from loja.models import Categoria, Pedido, Produto
 
 from . import whatsapp
+from .conversa import conversa_atual, encerrar_conversa
 from .models import MensagemAtendimento
 from .responder import responder
 
@@ -36,10 +37,31 @@ def chat(request):
         texto = json.loads(request.body or b"{}").get("mensagem", "")
     except json.JSONDecodeError:
         return JsonResponse({"erro": "JSON inválido"}, status=400)
-    if not request.session.session_key:
-        request.session.save()
-    resposta, modo, _ = atender("site", request.session.session_key, str(texto)[:1000])
+    cid = conversa_atual(request.session)
+    # Grava já: se o cliente trocar de página enquanto a Lumi responde, a próxima página encontra a conversa
+    request.session.save()
+    resposta, modo, _ = atender("site", cid, str(texto)[:1000])
     return JsonResponse({"resposta": resposta, "modo": modo})
+
+
+@require_http_methods(["GET", "POST"])
+def historico(request):
+    """Mensagens da conversa em andamento, para o chat continuar de onde parou em qualquer página.
+
+    POST abre a conversa antes da primeira mensagem: assim o cookie de sessão chega ao navegador
+    mesmo que o cliente troque de página enquanto a Lumi ainda responde.
+    """
+    cid = conversa_atual(request.session, criar=request.method == "POST")
+    if not cid:
+        return JsonResponse({"mensagens": []})
+    msgs = MensagemAtendimento.objects.filter(canal="site", contato=cid).order_by("-criado_em", "-id")[:60]
+    return JsonResponse({"mensagens": [{"papel": m.papel, "texto": m.texto} for m in reversed(msgs)]})
+
+
+@require_POST
+def reiniciar(request):
+    encerrar_conversa(request.session)
+    return JsonResponse({"ok": True})
 
 
 @csrf_exempt

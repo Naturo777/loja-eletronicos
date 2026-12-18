@@ -1,12 +1,16 @@
 import json
 from datetime import timedelta
 from decimal import Decimal
+from unittest import mock
 
-from django.test import TestCase
+from django.contrib.auth.models import User
+from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
 from loja.models import Categoria, ItemPedido, Pedido, Produto
+
+from .conversa import CHAVE, encerrar_conversa
 
 
 class OficinaDaLumiTests(TestCase):
@@ -74,3 +78,53 @@ class OficinaDaLumiTests(TestCase):
         self.assertEqual(r.status_code, 200)
         self.assertIsNone(r.context["pedido"])
         self.assertContains(r, "Não encontrei um pedido")
+
+
+@override_settings(ASSISTENTE_IA=False)
+class ConversaEmStandbyTest(TestCase):
+    def falar(self, texto):
+        return self.client.post(reverse("assistente:chat"), {"mensagem": texto}, content_type="application/json")
+
+    def historico(self):
+        return self.client.get(reverse("assistente:historico")).json()["mensagens"]
+
+    def test_sem_conversa_historico_vazio(self):
+        self.assertEqual(self.historico(), [])
+
+    def test_conversa_continua_em_outra_pagina(self):
+        self.falar("Qual o valor do frete?")
+        self.client.get(reverse("loja:catalogo"))  # troca de página
+        msgs = self.historico()
+        self.assertEqual([m["papel"] for m in msgs], ["cliente", "assistente"])
+        self.assertEqual(msgs[0]["texto"], "Qual o valor do frete?")
+
+    def test_conversa_sobrevive_ao_login(self):
+        self.falar("Qual o valor do frete?")
+        User.objects.create_user("ana", password="senha-de-teste-123")
+        self.client.login(username="ana", password="senha-de-teste-123")  # troca a chave da sessão
+        self.assertEqual(len(self.historico()), 2)
+
+    def test_reiniciar_apaga_a_conversa(self):
+        self.falar("Qual o valor do frete?")
+        self.client.post(reverse("assistente:reiniciar"))
+        self.assertEqual(self.historico(), [])
+        self.falar("Aceitam Pix?")
+        self.assertEqual([m["texto"] for m in self.historico()][0], "Aceitam Pix?")
+
+    def test_reiniciar_exige_post(self):
+        self.assertEqual(self.client.get(reverse("assistente:reiniciar")).status_code, 405)
+
+    def test_encerrar_conversa_ao_confirmar_pedido(self):
+        self.falar("Qual o valor do frete?")
+        self.assertIn(CHAVE, self.client.session)
+        with mock.patch("loja.views.servicos") as servicos:
+            servicos.itens_do_carrinho.return_value = [{"total": 10}]
+            servicos.criar_pedido.return_value = mock.Mock(codigo="PED-TESTE1")
+            with mock.patch("loja.views.CheckoutForm") as form:
+                form.return_value.is_valid.return_value = True
+                self.client.post(reverse("loja:checkout"), {})
+        self.assertNotIn(CHAVE, self.client.session)
+        self.assertEqual(self.historico(), [])
+
+    def test_encerrar_sem_conversa_nao_falha(self):
+        encerrar_conversa({})

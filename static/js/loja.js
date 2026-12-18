@@ -37,21 +37,92 @@
     return b;
   }
 
-  function abrir(aberto) {
+  // A conversa fica em standby: minimizar o chat ou trocar de página não a apaga.
+  // Ela só recomeça pelo botão "Reiniciar" ou quando o cliente confirma um pedido.
+  const SAUDACAO = "Olá! Sou a Lumi, assistente virtual da Nexo. Como posso ajudar?";
+  let carregando = null;
+  let pendente = null; // bolha "digitando" de uma resposta que começou na página anterior
+
+  function buscarHistorico() {
+    return fetch(janela.dataset.historico, { headers: { Accept: "application/json" } }).then((r) => r.json());
+  }
+
+  function carregarConversa() {
+    if (carregando) return carregando;
+    if (!janela.dataset.conversa) return (carregando = Promise.resolve());
+    carregando = buscarHistorico()
+      .then((dados) => {
+        if (msgs.children.length) return; // o cliente já começou a falar nesta página
+        const lista = dados.mensagens || [];
+        lista.forEach((m) => {
+          if (!msgs.children.length) bolha(SAUDACAO, "bot");
+          bolha(m.texto, m.papel === "cliente" ? "eu" : "bot");
+        });
+        // Trocou de página enquanto a Lumi respondia: espera a resposta chegar
+        if (lista.length && lista[lista.length - 1].papel === "cliente") aguardarResposta(lista.length, 0);
+      })
+      .catch(() => {});
+    return carregando;
+  }
+
+  let geracao = 0; // muda a cada "Reiniciar", para descartar esperas da conversa antiga
+
+  function aguardarResposta(total, tentativa, ger = geracao) {
+    if (ger !== geracao) return;
+    if (!pendente) pendente = bolha("digitando…", "bot digitando");
+    if (tentativa > 20) { pendente.remove(); pendente = null; return; }
+    setTimeout(() => {
+      if (ger !== geracao) return;
+      buscarHistorico().then((dados) => {
+        if (ger !== geracao) return;
+        const lista = dados.mensagens || [];
+        if (lista.length > total && lista[lista.length - 1].papel === "assistente") {
+          pendente.remove(); pendente = null;
+          lista.slice(total).forEach((m) => bolha(m.texto, m.papel === "cliente" ? "eu" : "bot"));
+        } else aguardarResposta(total, tentativa + 1, ger);
+      }).catch(() => aguardarResposta(total, tentativa + 1, ger));
+    }, 1500);
+  }
+
+  async function abrir(aberto) {
     janela.classList.toggle("aberto", aberto);
     botao.setAttribute("aria-expanded", aberto);
     if (aberto) {
-      if (!msgs.children.length) bolha("Olá! Sou a Lumi, assistente virtual da Nexo. Como posso ajudar?", "bot");
+      await carregarConversa();
+      if (!msgs.children.length) bolha(SAUDACAO, "bot");
+      msgs.scrollTop = msgs.scrollHeight;
       campo.focus();
     }
   }
   botao.addEventListener("click", () => abrir(!janela.classList.contains("aberto")));
   document.getElementById("chat-fechar").addEventListener("click", () => abrir(false));
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") abrir(false); });
+  carregarConversa();
+
+  document.getElementById("chat-reiniciar").addEventListener("click", async () => {
+    if (!confirm("Reiniciar o atendimento? A conversa atual será apagada.")) return;
+    try {
+      await fetch(janela.dataset.reiniciar, { method: "POST", headers: { "X-CSRFToken": csrf } });
+    } catch (e) { /* mesmo offline, limpa a tela */ }
+    janela.dataset.conversa = "";
+    carregando = null;
+    geracao++;
+    pendente = null;
+    msgs.textContent = "";
+    bolha(SAUDACAO, "bot");
+    campo.focus();
+  });
 
   async function enviar(texto) {
     texto = texto.trim();
     if (!texto) return;
+    await carregarConversa();
+    if (!janela.dataset.conversa) {
+      try { // abre a conversa no servidor antes da primeira mensagem (garante o cookie de sessão)
+        await fetch(janela.dataset.historico, { method: "POST", headers: { "X-CSRFToken": csrf } });
+        janela.dataset.conversa = "1";
+      } catch (e) { /* segue; a mensagem abre a conversa */ }
+    }
     bolha(texto, "eu");
     campo.value = "";
     const espera = bolha("digitando…", "bot digitando");
