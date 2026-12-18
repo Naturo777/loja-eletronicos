@@ -8,6 +8,8 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
+from assistente.conversa import encerrar_conversa
+
 from . import servicos
 from .forms import AvaliacaoForm, CadastroForm, CheckoutForm, EntrarForm, FeedbackForm, RastreioForm
 from .models import Avaliacao, Categoria, Feedback, Pedido, Produto
@@ -124,6 +126,7 @@ def checkout(request):
             return redirect("loja:carrinho")
         request.session["carrinho"] = {}
         request.session.pop("checkout_uf", None)
+        encerrar_conversa(request.session)  # pedido confirmado: o próximo atendimento começa do zero
         request.session["ultimo_pedido"] = pedido.codigo
         return redirect("loja:pedido_confirmado", codigo=pedido.codigo)
     subtotal = sum(i["total"] for i in itens)
