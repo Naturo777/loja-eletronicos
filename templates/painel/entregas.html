@@ -26,7 +26,12 @@
         <input type="hidden" name="voltar" value="{{ request.get_full_path }}">
         <select name="status" aria-label="Status de {{ p.codigo }}">{% for cod, rot in STATUS %}<option value="{{ cod }}" {% if cod == p.status %}selected{% endif %}>{{ rot }}</option>{% endfor %}</select>
         <input name="codigo_rastreio" value="{{ p.codigo_rastreio }}" placeholder="Rastreio" aria-label="Código de rastreio">
-        <button class="botao claro">Salvar</button></form></td>
+        <button class="botao claro">Salvar</button></form>
+        {% if correios_ativo and p.codigo_rastreio and 'correios' in p.transportadora|lower and p.status != 'entregue' and p.status != 'cancelado' %}
+        <form class="form-linha" method="post" action="{% url 'painel:consultar_correios' p.id %}">{% csrf_token %}
+          <input type="hidden" name="voltar" value="{{ request.get_full_path }}">
+          <button class="botao claro" title="{% if p.rastreio_consultado_em %}Última consulta {{ p.rastreio_consultado_em|date:'d/m H:i' }}{% else %}Nunca consultado{% endif %}">Consultar Correios</button>
+        </form>{% endif %}</td>
     </tr>
     {% empty %}<tr><td colspan="7">Nenhum pedido encontrado.</td></tr>{% endfor %}
     </tbody>

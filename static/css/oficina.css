@@ -351,3 +351,11 @@ a { color: var(--cobre2); }
 @media (prefers-reduced-motion: reduce) {
   .trilha-corrente, .etapa.atual .ilha::after { animation: none; }
 }
+
+/* Registro dos Correios no monitor de rastreio */
+.correios-log { margin-top: 20px; padding-top: 14px; border-top: 2px dashed #2c5a47; }
+.correios-log h3 { margin: 0 0 8px; font-size: .95rem; color: var(--ok); }
+.correios-log ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; max-height: 220px; overflow-y: auto; }
+.correios-log li { display: grid; grid-template-columns: 82px 1fr; gap: 8px; font-size: .9rem; }
+.correios-log time { color: #7fa594; font-variant-numeric: tabular-nums; }
+.correios-log em { display: block; font-style: normal; color: #7fa594; }

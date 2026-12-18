@@ -150,6 +150,8 @@ def oficina_rastreio(request):
                   .filter(codigo__iexact=form.cleaned_data["codigo"], email__iexact=form.cleaned_data["email"]).first())
         if not pedido:
             messages.error(request, "Não encontrei um pedido com esse código e e-mail. Confira o e-mail de confirmação.")
+        else:
+            servicos.sincronizar_correios_silencioso(pedido)
     etapas = []
     if pedido and pedido.etapa >= 0:
         for i, (titulo, texto) in enumerate(ETAPAS_RASTREIO):
@@ -161,6 +163,9 @@ def oficina_rastreio(request):
                 detalhe = f"{pedido.criado_em:%d/%m/%Y}"
             elif i == 3 and pedido.codigo_rastreio:
                 detalhe = f"{pedido.transportadora} · {pedido.codigo_rastreio}".strip(" ·")
+                ultimo = pedido.eventos_rastreio.first()
+                if ultimo and pedido.status == "transito":
+                    detalhe += f" · {ultimo.descricao}{' em ' + ultimo.local if ultimo.local else ''}"
             elif i == 4:
                 if pedido.entregue_em:
                     detalhe = f"{pedido.cidade}/{pedido.uf} · {pedido.entregue_em:%d/%m/%Y}"
@@ -178,4 +183,5 @@ def oficina_rastreio(request):
         trilhas.append({"d": d, "estado": estado})
     return render(request, "assistente/oficina_rastreio.html", {
         "form": form, "pedido": pedido, "etapas": etapas, "trilhas": trilhas,
+        "eventos": pedido.eventos_rastreio.all() if pedido else [],
     })

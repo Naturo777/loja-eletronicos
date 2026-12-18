@@ -13,7 +13,7 @@ Loja de eletrônicos completa, feita como projeto de portfólio: vitrine para o 
 - Imagem de cada produto: ilustrações vetoriais originais (SVG) geradas por código, que podem ser trocadas por foto no admin
 - Página de produto com avaliações (nota de 1 a 5, distribuição por estrelas, formulário para avaliar)
 - Carrinho na sessão, frete por UF com frete grátis acima de R$ 499, checkout que baixa o estoque
-- Rastreio do pedido por código + e-mail, com linha do tempo da entrega
+- Rastreio do pedido por código + e-mail, com linha do tempo da entrega e a movimentação real dos Correios (API Rastro)
 - Aba de avaliações e feedback da loja (elogio, sugestão, reclamação) com respostas da equipe
 - Assistente virtual "Lumi" (chat flutuante) e atalho para o WhatsApp
 - **Oficina da Lumi** (`/oficina/`): atendimento guiado num cenário 2D de garagem-oficina. A Lumi, uma lâmpada atrás da bancada, pergunta o nome, mostra os produtos por seção, projeta o pedido numa tela holográfica (itens, frete pela UF, total e valor no Pix) e, ao confirmar, deixa o carrinho pronto e leva ao checkout. Fora dos botões ela responde pela mesma API do chat; xingamentos pausam o atendimento. No celular, a conversa ocupa a tela e a tela holográfica vira um cartão
@@ -89,6 +89,31 @@ python manage.py gerar_imagens
 ```
 
 Para usar uma foto real, abra o produto no admin (`/admin/`, ou "trocar foto" no painel de mercadoria) e envie um JPG, PNG ou WebP. A foto substitui a ilustração na loja e no painel; apagando a foto, a ilustração volta. As fotos enviadas ficam em `media/` (fora do Git).
+
+## Rastreio pelos Correios
+
+Pedidos enviados pelos **Correios** com um código válido (ex.: `AB123456785BR`, com dígito verificador) são atualizados pela **API Rastro** dos Correios:
+
+- Quando o cliente abre **Rastrear pedido**, a **Oficina da Lumi** ou pergunta à Lumi pelo `PED-…`, a loja consulta os Correios (no máximo uma vez a cada `CORREIOS_INTERVALO_MIN` minutos por pedido), grava os eventos e mostra a movimentação.
+- O status avança sozinho: postado → **Enviado**; qualquer movimentação depois da postagem → **Em trânsito**; evento de entrega → **Entregue**, com a data. O status nunca volta para trás e pedidos cancelados não são tocados.
+- No painel (**Entregas**), o botão **Consultar Correios** força a consulta. Ao salvar um código válido dos Correios sem transportadora, ela vira "Correios".
+- Se a API falhar, o cliente vê o último estado salvo e o erro vai para o log.
+
+**Credenciais** (contrato dos Correios da loja). Desde 2025 a API Rastro só responde objetos postados com o contrato de quem consulta:
+
+1. Entre no [CWS](https://cws.correios.com.br) com o usuário do Meu Correios do contrato e gere o **código de acesso** às APIs.
+2. Confirme que a API Rastro está liberada para o contrato e o cartão de postagem.
+3. No `.env`, preencha `CORREIOS_USUARIO`, `CORREIOS_CODIGO_ACESSO` e `CORREIOS_CARTAO_POSTAGEM`. Para testar em homologação, use `CORREIOS_API_URL=https://apihom.correios.com.br`.
+
+Sem essas credenciais, nada muda: o rastreio continua sendo atualizado à mão no painel.
+
+**Atualização automática** de todos os pedidos em trânsito, de hora em hora por exemplo:
+
+```
+0 * * * * /caminho/loja-eletronicos/.venv/bin/python /caminho/loja-eletronicos/manage.py atualizar_rastreio
+```
+
+No Windows, use o Agendador de Tarefas como no exemplo da planilha, com `atualizar_rastreio`.
 
 ## WhatsApp
 

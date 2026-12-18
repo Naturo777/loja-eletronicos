@@ -8,9 +8,10 @@ import re
 import unicodedata
 
 from django.conf import settings
+from django.utils import timezone
 
 from loja.models import Pedido, Produto
-from loja.servicos import FRETE_GRATIS_A_PARTIR
+from loja.servicos import FRETE_GRATIS_A_PARTIR, sincronizar_correios_silencioso
 
 log = logging.getLogger("assistente")
 
@@ -47,6 +48,8 @@ def _pedido_texto(codigo):
     p = Pedido.objects.filter(codigo=codigo).first()
     if not p:
         return None, codigo
+    if p.codigo_rastreio:
+        sincronizar_correios_silencioso(p)
     txt = f"Pedido {p.codigo}: {p.get_status_display()}"
     if p.status == "entregue" and p.entregue_em:
         txt += f", entregue em {p.entregue_em:%d/%m/%Y}"
@@ -54,6 +57,10 @@ def _pedido_texto(codigo):
         txt += f", previsão de entrega {p.previsao_entrega:%d/%m/%Y}"
     if p.codigo_rastreio:
         txt += f" (rastreio {p.transportadora} {p.codigo_rastreio})"
+        ultimo = p.eventos_rastreio.first()
+        if ultimo:
+            onde = f" em {ultimo.local}" if ultimo.local else ""
+            txt += f". Última atualização dos Correios, {timezone.localtime(ultimo.data_hora):%d/%m às %H:%M}: {ultimo.descricao}{onde}"
     return txt + ".", codigo
 
 

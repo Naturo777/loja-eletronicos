@@ -185,8 +185,17 @@ WHATSAPP_VERIFY_TOKEN = os.getenv('WHATSAPP_VERIFY_TOKEN', '')
 WHATSAPP_APP_SECRET = os.getenv('WHATSAPP_APP_SECRET', '')
 WHATSAPP_NUMERO_LOJA = os.getenv('WHATSAPP_NUMERO_LOJA', '5521999999999')
 
+# Correios (API Rastro). Sem estas três credenciais o rastreio continua manual pelo painel.
+CORREIOS_API_URL = os.getenv('CORREIOS_API_URL', 'https://api.correios.com.br').rstrip('/')
+CORREIOS_USUARIO = os.getenv('CORREIOS_USUARIO', '')
+CORREIOS_CODIGO_ACESSO = os.getenv('CORREIOS_CODIGO_ACESSO', '')
+CORREIOS_CARTAO_POSTAGEM = os.getenv('CORREIOS_CARTAO_POSTAGEM', '')
+# Intervalo mínimo entre consultas do mesmo pedido quando o cliente abre o rastreio.
+CORREIOS_INTERVALO_MIN = int(os.getenv('CORREIOS_INTERVALO_MIN', '30'))
+
 LOGGING = {
     'version': 1,
     'handlers': {'console': {'class': 'logging.StreamHandler'}},
-    'loggers': {'assistente': {'handlers': ['console'], 'level': 'INFO'}},
+    'loggers': {'assistente': {'handlers': ['console'], 'level': 'INFO'},
+                'loja.correios': {'handlers': ['console'], 'level': 'INFO'}},
 }

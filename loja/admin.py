@@ -1,7 +1,7 @@
 from django.contrib import admin
 from django.utils.html import format_html
 
-from .models import Avaliacao, Categoria, Despesa, Feedback, ItemPedido, MovimentoEstoque, Pedido, Produto
+from .models import Avaliacao, Categoria, Despesa, EventoRastreio, Feedback, ItemPedido, MovimentoEstoque, Pedido, Produto
 
 
 @admin.register(Produto)
@@ -24,12 +24,19 @@ class ItemInline(admin.TabularInline):
     extra = 0
 
 
+class EventoRastreioInline(admin.TabularInline):
+    model = EventoRastreio
+    extra = 0
+    readonly_fields = ("data_hora", "codigo", "tipo", "descricao", "detalhe", "local")
+    can_delete = False
+
+
 @admin.register(Pedido)
 class PedidoAdmin(admin.ModelAdmin):
     list_display = ("codigo", "cliente_nome", "cidade", "uf", "status", "canal", "criado_em")
     list_filter = ("status", "canal", "uf")
     search_fields = ("codigo", "cliente_nome", "email")
-    inlines = [ItemInline]
+    inlines = [ItemInline, EventoRastreioInline]
 
 
 admin.site.register([Categoria, Avaliacao, Feedback, Despesa, MovimentoEstoque])

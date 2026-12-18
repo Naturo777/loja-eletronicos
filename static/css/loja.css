@@ -309,3 +309,6 @@ body::before {
   body::before { animation: circuito-pulsa 8s ease-in-out infinite alternate; }
   @keyframes circuito-pulsa { from { opacity: .17; } to { opacity: .27; } }
 }
+
+/* Movimentação nos Correios (página Rastrear pedido) */
+.eventos-correios { list-style: none; margin: 0 0 12px; padding: 0 0 0 14px; border-left: 2px solid var(--cobre); display: grid; gap: 8px; }

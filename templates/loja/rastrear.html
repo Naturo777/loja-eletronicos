@@ -17,6 +17,12 @@
     </ol>
     {% if pedido.status != "entregue" %}<p>Previsão de entrega: <strong>{{ pedido.previsao_entrega|date:"d/m/Y" }}</strong></p>{% endif %}
     {% if pedido.codigo_rastreio %}<p class="sub">Transportadora {{ pedido.transportadora }} · código {{ pedido.codigo_rastreio }}</p>{% endif %}
+    {% if eventos %}
+    <h3 style="margin:14px 0 6px">Movimentação nos Correios</h3>
+    <ol class="eventos-correios">
+      {% for ev in eventos %}<li><span class="sub">{{ ev.data_hora|date:"d/m/Y H:i" }}</span> <strong>{{ ev.descricao }}</strong>{% if ev.local %} · {{ ev.local }}{% endif %}{% if ev.detalhe %}<br><span class="sub">{{ ev.detalhe }}</span>{% endif %}</li>{% endfor %}
+    </ol>
+    {% endif %}
     {% endif %}
     {% for i in pedido.itens.all %}<div class="resumo-linha"><span>{{ i.quantidade }}× {{ i.produto.nome }}</span><span>{{ i.total|brl }}</span></div>{% endfor %}
     <div class="resumo-linha total"><span>Total</span><span>{{ pedido.total|brl }}</span></div>
