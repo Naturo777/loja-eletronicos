@@ -141,7 +141,10 @@
         html += `<button type="button" class="holo-confirmar" data-confirmar>Confirmar pedido</button>`;
       }
     }
-    holos.forEach((h) => { h.innerHTML = html; });
+    holos.forEach((h) => {
+      h.innerHTML = html;
+      if (estado.confirmado) h.scrollTop = h.scrollHeight; // o carimbo fica no fim: mostra ele
+    });
     if (holoMovel) {
       holoMovel.innerHTML = html;
       gaveta.hidden = !estado.itens.length;
@@ -347,6 +350,18 @@
     }
   }
 
+  // "Oi, Lumi! Pode me chamar de Júlia." → "Júlia"; "Júlia Andrade" → "Júlia Andrade"; "oi" → ""
+  function extrairNome(texto) {
+    const PEDIDO = /(?:pode me chamar de|me chama de|me chame de|me chamo|meu nome (?:é|e)|eu sou (?:o |a )?|sou (?:o |a )?)\s*([\p{L}'-]+(?:\s+[\p{L}'-]+)?)/iu;
+    const achado = texto.match(PEDIDO);
+    let resto = achado ? achado[1] : texto
+      .replace(/^\s*(oi+|ol[aá]|opa|e a[ií]|eai|bom dia|boa tarde|boa noite)(?=[\s,!.]|$)[\s,!.]*/iu, "")
+      .replace(/^\s*lumi(?=[\s,!.]|$)[\s,!.]*/iu, "")
+      .replace(/\s+aqui\s*[!.]*$/iu, "");
+    resto = resto.replace(/[^\p{L}\s'-]/gu, " ").trim().split(/\s+/).filter(Boolean).slice(0, 2).join(" ");
+    return /^(lumi|oi|ol[aá])$/iu.test(resto) ? "" : resto;
+  }
+
   // ---------- texto livre ----------
   form.addEventListener("submit", (ev) => {
     ev.preventDefault();
@@ -370,7 +385,7 @@
     }
 
     if (estado.passo === "nome") {
-      const nome = texto.replace(/^(meu nome (e|é)|me chamo|sou o|sou a|eu sou)\s+/i, "").split(/\s+/).slice(0, 2).join(" ").replace(/[^\p{L}\s'-]/gu, "");
+      const nome = extrairNome(texto);
       estado.nome = nome ? nome.charAt(0).toUpperCase() + nome.slice(1) : "";
       desenharHolo();
       menuPrincipal(estado.nome ? `Prazer, ${estado.nome}! O que você está procurando hoje?` : "Prazer! O que você está procurando hoje?");

@@ -1,1 +1,1 @@
-VERSAO = "1"  # suba ao mudar arquivos guardados pelo service worker
+VERSAO = "2"  # suba ao mudar arquivos guardados pelo service worker
