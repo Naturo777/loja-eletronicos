@@ -58,18 +58,22 @@
           <strong>Lumi</strong>
           <small id="status"><i></i>online na oficina</small>
         </div>
-        <nav class="cel-links" aria-label="Atalhos">
-          <a href="{% url 'assistente:oficina_rastreio' %}">Rastreio</a>
-          <a href="{% url 'loja:home' %}">Loja</a>
-        </nav>
+        <div class="cel-acoes">
+          <button type="button" class="btn-instalar" data-instalar hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Instalar app
+          </button>
+          <a class="cel-link-loja" href="{% url 'loja:home' %}">Loja</a>
+        </div>
       </header>
-      <div class="cel-cena" aria-hidden="true">
-        <div class="lumi-lugar" data-lumi data-humor="ocioso">{% include "assistente/inc/lumi.html" %}</div>
-        <div class="cel-cena-bancada"></div>
-        <p class="cel-cena-placa">Oficina da Lumi<small>Nexo Eletrônicos</small></p>
-      </div>
-      <div class="cel-holo" data-holo-movel hidden></div>
       <div class="cel-msgs" id="msgs" aria-live="polite"></div>
+      <section class="gaveta" id="gaveta" aria-label="Tela do pedido" hidden>
+        <button type="button" class="gaveta-alca" id="gaveta-alca" aria-expanded="false" aria-controls="gaveta-corpo">
+          <svg class="gaveta-icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v11H3zM8 20h8M12 16v4"/></svg>
+          <span class="gaveta-resumo" id="gaveta-resumo">Tela do pedido</span>
+          <svg class="gaveta-seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>
+        </button>
+        <div class="gaveta-corpo" id="gaveta-corpo" data-holo-movel hidden></div>
+      </section>
       <div class="cel-opcoes" id="opcoes" role="group" aria-label="Respostas rápidas"></div>
       <form class="cel-form" id="form">
         <label class="sr-only" for="campo">Sua mensagem</label>
@@ -81,6 +85,7 @@
     </div>
   </section>
 </div>
+{% include "aplicativo/inc/nav.html" with aba="oficina" %}
 {{ dados_oficina|json_script:"dados-oficina" }}
 {% endblock %}
-{% block scripts %}<script src="{% static 'js/oficina.js' %}?v=1" defer></script>{% endblock %}
+{% block scripts %}<script src="{% static 'js/oficina.js' %}?v=3" defer></script>{% endblock %}

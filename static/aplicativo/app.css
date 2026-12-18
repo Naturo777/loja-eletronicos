@@ -1,0 +1,118 @@
+/* App da Lumi: peças comuns à Oficina e à loja (navegação, instalar, meus pedidos, avisos).
+   Usa as mesmas cores das duas folhas: verde de máscara de solda e cobre. */
+:root {
+  --nav-h: 0px;
+  --app-fundo: #101a17; --app-card: #15211d; --app-linha: #26372f;
+  --app-txt: #eef2ef; --app-txt2: #b4c0b9; --app-cobre: #e08a4f; --app-cobre2: #f0a875; --app-sobre-cobre: #1a0f08;
+  --app-ok: #34d399; --app-tinta: #0e1311;
+}
+
+/* ---------- Barra de navegação (celular e tablet) ---------- */
+.app-nav { display: none; }
+@media (max-width: 1099px) {
+  .pg-oficina, .pg-rastreio { --nav-h: calc(62px + env(safe-area-inset-bottom)); }
+  .pg-oficina .app-nav, .pg-rastreio .app-nav { display: grid; }
+  .pg-rastreio { padding-bottom: var(--nav-h); }
+  .pg-rastreio .rastreio-topo { display: none; }
+  .pg-rastreio .rastreio-palco { padding-top: max(16px, env(safe-area-inset-top)); }
+}
+/* Na loja, a barra só aparece com o app instalado (no navegador o site tem o próprio menu). */
+@media (display-mode: standalone) and (max-width: 1099px) {
+  body:has(> .app-nav) { --nav-h: calc(62px + env(safe-area-inset-bottom)); padding-bottom: var(--nav-h); }
+  body > .app-nav { display: grid; }
+  .app-nav ~ .chat-botao { bottom: calc(var(--nav-h) + 14px); }
+  .app-nav ~ .chat { bottom: calc(var(--nav-h) + 8px); max-height: calc(100dvh - var(--nav-h) - 90px); }
+  .rodape { display: none; }
+}
+.app-nav {
+  position: fixed; inset: auto 0 0 0; z-index: 40; height: var(--nav-h);
+  grid-template-columns: repeat(4, 1fr); padding: 0 4px env(safe-area-inset-bottom);
+  background: var(--app-card); border-top: 3px solid var(--app-tinta);
+}
+.app-nav a {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  color: var(--app-txt2); text-decoration: none; font: 700 .74rem/1 var(--fonte, "Archivo", sans-serif); letter-spacing: .01em;
+  -webkit-tap-highlight-color: transparent;
+}
+.app-nav svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.app-nav a[aria-current="page"] { color: var(--app-cobre2); }
+.app-nav a[aria-current="page"]::before {
+  content: ""; position: absolute; top: -3px; left: 50%; width: 34px; height: 3px; transform: translateX(-50%);
+  background: var(--app-cobre); border-radius: 0 0 3px 3px;
+}
+.app-nav a:active { color: var(--app-txt); }
+.app-nav a:focus-visible { outline: 3px solid var(--app-cobre2); outline-offset: -6px; border-radius: 10px; }
+.app-nav-qtd {
+  position: absolute; top: 7px; left: calc(50% + 6px); min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px;
+  background: var(--app-cobre); color: var(--app-sobre-cobre); font-size: .68rem; display: grid; place-items: center;
+  border: 2px solid var(--app-card); font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Instalar ---------- */
+.btn-instalar {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 6px 12px; border-radius: 999px; cursor: pointer;
+  border: 1.5px solid var(--app-cobre); background: transparent; color: var(--app-cobre2); font: 700 .85rem var(--fonte, sans-serif);
+}
+.btn-instalar[hidden] { display: none; }
+.btn-instalar svg { width: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.btn-instalar:hover { background: rgba(224, 138, 79, .14); color: var(--app-txt); }
+
+.dica-ios {
+  position: fixed; z-index: 60; left: 12px; right: 12px; bottom: calc(var(--nav-h) + 12px);
+  max-width: 420px; margin: 0 auto; padding: 16px 16px 14px; border-radius: 14px;
+  background: #fffdf6; color: #1b2420; border: 3px solid var(--app-tinta); box-shadow: 0 14px 30px rgba(0, 0, 0, .4);
+  font: 600 .95rem/1.4 var(--fonte, sans-serif);
+}
+.dica-ios[hidden] { display: none; }
+.dica-ios p { margin: 0 34px 0 0; }
+.dica-ios svg { width: 18px; height: 18px; vertical-align: -3px; fill: none; stroke: #1b2420; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.dica-ios button { position: absolute; top: 8px; right: 8px; width: 36px; height: 36px; border: 0; border-radius: 50%; background: none; cursor: pointer; display: grid; place-items: center; }
+
+/* ---------- Seus pedidos neste aparelho ---------- */
+.meus-pedidos { margin-top: 26px; padding-top: 18px; border-top: 2px dashed #2c5a47; }
+.meus-pedidos[hidden] { display: none; }
+.meus-pedidos h2 { margin: 0 0 4px; font-size: 1.1rem; font-stretch: 112%; color: #eafff4; }
+.meus-pedidos > p { margin: 0 0 12px; color: #a7c9b8; font-size: .9rem; }
+.mp-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.mp-item {
+  display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center;
+  padding: 12px 14px; border-radius: 10px; border: 2px solid #2c5a47; background: #08201a;
+}
+.mp-item a.mp-cod { color: #eafff4; font-weight: 800; letter-spacing: .04em; text-decoration: none; font-stretch: 108%; }
+.mp-item a.mp-cod:hover { color: var(--app-ok); }
+.mp-status { color: var(--app-ok); font-weight: 700; font-size: .9rem; text-align: right; }
+.mp-status.cancelado { color: #ffb4b4; }
+.mp-detalhe { grid-column: 1 / -1; margin: 0; color: #a7c9b8; font-size: .86rem; }
+.mp-acoes { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+
+.btn-avisos {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 6px 14px; border-radius: 8px; cursor: pointer;
+  border: 2px solid #2c5a47; background: transparent; color: #dff7ea; font: 700 .86rem var(--fonte, sans-serif);
+}
+.btn-avisos svg { width: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.btn-avisos:hover { border-color: var(--app-ok); }
+.btn-avisos[aria-pressed="true"] { border-color: var(--app-ok); color: var(--app-ok); }
+.btn-avisos:disabled { opacity: .55; cursor: progress; }
+.btn-esquecer { min-height: 40px; padding: 6px 10px; border: 0; background: none; color: #a7c9b8; font: 600 .84rem var(--fonte, sans-serif); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.btn-esquecer:hover { color: #eafff4; }
+.mp-nota { grid-column: 1 / -1; margin: 2px 0 0; font-size: .82rem; color: #ffd8b0; }
+.mp-nota:empty { display: none; }
+
+/* Na página de pedido confirmado (tema da loja) */
+.avisos-confirmado { margin-top: 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+.avisos-acao { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.avisos-acao[hidden] { display: none; }
+.avisos-confirmado .btn-avisos { border-color: var(--app-linha); color: var(--app-txt); }
+.avisos-confirmado .mp-nota { color: var(--app-txt2); }
+
+@media (prefers-reduced-motion: reduce) {
+  .gaveta-seta { transition: none; }
+}
+
+/* Tela sem conexão */
+.offline-palco { align-items: center; }
+.offline-tentar {
+  min-height: 48px; padding: 0 22px; border-radius: 8px; border: 3px solid var(--app-tinta); cursor: pointer;
+  background: var(--app-cobre); color: var(--app-sobre-cobre); font: 800 1rem var(--fonte, sans-serif); font-stretch: 112%;
+}
+.offline-tentar:hover { background: var(--app-cobre2); }

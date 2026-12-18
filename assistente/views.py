@@ -9,7 +9,7 @@ from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods, require_POST
 
 from loja import servicos
-from loja.forms import RastreioForm
+from loja.forms import UFS, RastreioForm
 from loja.models import Categoria, Pedido, Produto
 
 from . import whatsapp
@@ -104,9 +104,10 @@ def oficina(request):
 def oficina_carrinho(request):
     """Recebe o pedido montado com a Lumi e o coloca no carrinho da sessão (substitui o anterior)."""
     try:
-        itens = json.loads(request.body or b"{}").get("itens", [])
+        corpo = json.loads(request.body or b"{}")
     except json.JSONDecodeError:
         return JsonResponse({"erro": "JSON inválido"}, status=400)
+    itens = corpo.get("itens", []) if isinstance(corpo, dict) else []
     if not isinstance(itens, list) or not itens:
         return JsonResponse({"erro": "O pedido está vazio."}, status=400)
     pedidos = {}
@@ -130,6 +131,9 @@ def oficina_carrinho(request):
     if not carrinho:
         return JsonResponse({"erro": "Os produtos escolhidos acabaram de esgotar.", "faltou": faltou}, status=409)
     request.session["carrinho"] = carrinho
+    uf = str(corpo.get("uf", "")).upper()[:2]
+    if uf in UFS:  # a entrega foi combinada com a Lumi depois da confirmação
+        request.session["checkout_uf"] = uf
     return JsonResponse({"checkout": reverse("loja:checkout"), "faltou": faltou})
 
 

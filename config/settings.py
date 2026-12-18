@@ -52,6 +52,7 @@ INSTALLED_APPS = [
     'loja',
     'painel',
     'assistente',
+    'aplicativo',
 ]
 
 MIDDLEWARE = [
@@ -193,9 +194,15 @@ CORREIOS_CARTAO_POSTAGEM = os.getenv('CORREIOS_CARTAO_POSTAGEM', '')
 # Intervalo mínimo entre consultas do mesmo pedido quando o cliente abre o rastreio.
 CORREIOS_INTERVALO_MIN = int(os.getenv('CORREIOS_INTERVALO_MIN', '30'))
 
+# Notificações push do app da Lumi (gere com: python manage.py gerar_vapid)
+VAPID_PUBLIC_KEY = os.getenv('VAPID_PUBLIC_KEY', '')
+VAPID_PRIVATE_KEY = os.getenv('VAPID_PRIVATE_KEY', '')
+VAPID_CONTATO = os.getenv('VAPID_CONTATO', 'contato@nexo.example')
+
 LOGGING = {
     'version': 1,
     'handlers': {'console': {'class': 'logging.StreamHandler'}},
     'loggers': {'assistente': {'handlers': ['console'], 'level': 'INFO'},
-                'loja.correios': {'handlers': ['console'], 'level': 'INFO'}},
+                'loja.correios': {'handlers': ['console'], 'level': 'INFO'},
+                'aplicativo.push': {'handlers': ['console'], 'level': 'INFO'}},
 }

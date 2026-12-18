@@ -22,7 +22,7 @@ a { color: var(--cobre2); }
 /* ---------- Estrutura: cenário + celular ---------- */
 .pg-oficina { height: 100dvh; overflow: hidden; }
 .oficina { display: flex; height: 100dvh; }
-.palco { display: none; position: relative; flex: 1; min-width: 0; overflow: hidden; container-type: size; }
+.palco { position: relative; flex: 1; min-width: 0; overflow: hidden; container-type: size; }
 .fundo {
   --k: calc(min(100cqw, 133.333cqh) / 1200);
   position: absolute; inset: 0;
@@ -59,14 +59,14 @@ a { color: var(--cobre2); }
 .radar-ponto { fill: var(--ok); stroke: none; animation: ponto 3s ease-out infinite; }
 @keyframes varrer { to { transform: rotate(360deg); } }
 @keyframes ponto { 0%, 18% { opacity: 0; } 22% { opacity: 1; } 80%, 100% { opacity: .15; } }
-.terminal-texto { font-weight: 800; font-stretch: 112%; letter-spacing: .14em; color: var(--ok); font-size: .82em; }
+.terminal-texto { font-weight: 800; font-stretch: 112%; letter-spacing: .14em; color: var(--ok); font-size: 1.02cqw; } /* acompanha a arte, não o piso de 13px */
 .terminal-texto i { font-style: normal; animation: cursor 1s steps(1) infinite; }
 @keyframes cursor { 50% { opacity: 0; } }
 .terminal-pe { display: block; width: 24%; height: 0.9cqw; background: #b9ad93; border: 3px solid var(--tinta); border-top: 0; border-radius: 0 0 6px 6px; }
 .terminal-placa {
   position: absolute; top: 106%; white-space: nowrap;
   padding: .25em .8em; border-radius: 6px; border: 3px solid var(--tinta);
-  background: var(--cobre); color: var(--sobre-cobre); font-weight: 800; font-size: .85em;
+  background: var(--cobre); color: var(--sobre-cobre); font-weight: 800; font-size: max(10px, 1.1cqw);
 }
 .terminal:hover .terminal-placa { background: var(--cobre2); }
 
@@ -172,30 +172,6 @@ a { color: var(--cobre2); }
 .cel-nome strong { font-size: 1.1rem; font-stretch: 112%; }
 .cel-nome small { display: flex; align-items: center; gap: 6px; color: var(--txt2); font-size: .8rem; font-weight: 600; }
 .cel-nome small i { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
-.cel-links { margin-left: auto; display: flex; gap: 6px; }
-.cel-links a { padding: 8px 12px; border-radius: 999px; border: 1px solid var(--linha); color: var(--txt2); font-size: .85rem; font-weight: 700; text-decoration: none; }
-.cel-links a:hover { border-color: var(--cobre); color: var(--txt); }
-.cel-cena {
-  position: relative; height: 118px; flex: none; overflow: hidden; border-bottom: 3px solid var(--tinta);
-  background: repeating-linear-gradient(to bottom, transparent 0 18px, #121815 18px 20px), var(--parede);
-}
-.cel-cena .lumi-lugar { position: absolute; left: 20px; top: 8px; width: 70px; }
-.cel-cena-bancada { position: absolute; left: 0; right: 0; bottom: 0; height: 26px; border-top: 3px solid var(--tinta); background: linear-gradient(#c7cdd3 0 6px, #8a949f 6px); }
-.cel-cena-placa {
-  position: absolute; right: 16px; top: 22px; padding: 6px 12px; border-radius: 6px; border: 2px solid var(--cobre);
-  background: var(--placa); color: var(--cobre2); font-weight: 800; font-stretch: 112%; font-size: 1rem;
-}
-.cel-cena-placa small { display: block; font-weight: 600; font-stretch: 100%; font-size: .72rem; color: var(--txt2); }
-.cel-holo {
-  margin: 10px 12px 0; max-height: 38vh; overflow: auto; color: var(--holo-txt); font-size: .92rem;
-  border: 2px solid rgba(127, 240, 208, .7); border-radius: 10px;
-  background: repeating-linear-gradient(to bottom, rgba(127, 240, 208, .06) 0 1px, transparent 1px 4px), #0a2e26;
-}
-.cel-holo > * { margin-left: 14px; margin-right: 14px; }
-.cel-holo .holo-titulo { margin-top: 12px; font-size: 1.05rem; }
-.cel-holo .holo-confirmar, .cel-holo .holo-carimbo { margin-bottom: 14px; }
-.cel-holo .holo-carimbo { width: fit-content; max-width: calc(100% - 28px); margin-left: auto; margin-right: auto; }
-.cel-holo .holo-contas { margin-bottom: 12px; }
 .cel-msgs { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
 .msg { max-width: 86%; padding: 10px 14px; border-radius: 16px; font-size: .95rem; white-space: pre-line; }
 .msg.lumi { align-self: flex-start; background: var(--placa); border: 1px solid var(--linha); border-bottom-left-radius: 5px; }
@@ -235,14 +211,96 @@ a { color: var(--cobre2); }
   .celular { flex: 0 0 auto; width: 410px; padding: 20px 20px 20px 0; background: transparent; }
   .oficina { background: var(--parede); }
   .cel-tela { border: 10px solid var(--tinta); border-radius: 36px; overflow: hidden; box-shadow: 0 24px 50px rgba(0, 0, 0, .45); }
-  .cel-holo, .cel-cena { display: none !important; }
-  .cel-links a:first-child { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .palco { transition: none !important; }
   .radar-varredura, .radar-ponto, .terminal-texto i, .lumi-halo-2, .lumi-filamento, .lumi-miolo { animation: none !important; }
   .balao.saltou, .holo.piscou { animation: none; }
   .lumi-lugar { transition: none; }
+}
+
+/* ---------- App: cabeçalho, gaveta do pedido e adaptação por aparelho ----------
+   A cena é uma só (cena.svg + frente.svg com tudo posicionado em %). No celular ela é
+   recortada em volta da bancada: --z aproxima e --fx/--fy dizem qual ponto da cena
+   fica no centro do recorte. Nada é redesenhado, só enquadrado. */
+.cel-acoes { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.cel-link-loja {
+  display: none; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--linha);
+  color: var(--txt2); font-size: .85rem; font-weight: 700; text-decoration: none;
+}
+.cel-link-loja:hover { border-color: var(--cobre); color: var(--txt); }
+
+.gaveta { flex: none; margin: 0 12px 10px; border: 2px solid rgba(127, 240, 208, .7); border-radius: 10px; color: var(--holo-txt);
+  background: repeating-linear-gradient(to bottom, rgba(127, 240, 208, .06) 0 1px, transparent 1px 4px), #0a2e26; }
+.gaveta[hidden] { display: none; }
+.gaveta-alca {
+  width: 100%; min-height: 52px; display: flex; align-items: center; gap: 12px; padding: 8px 14px;
+  background: none; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer;
+}
+.gaveta-icone, .gaveta-seta { flex: none; width: 22px; fill: none; stroke: var(--holo); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.gaveta-seta { width: 18px; transition: transform .2s cubic-bezier(.16, 1, .3, 1); }
+.gaveta.aberta .gaveta-seta { transform: rotate(180deg); }
+.gaveta-resumo { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
+.gaveta-resumo strong { color: var(--holo); font-stretch: 112%; font-size: .98rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gaveta-resumo span { font-size: .82rem; opacity: .85; font-variant-numeric: tabular-nums; }
+.gaveta-corpo { max-height: 44dvh; overflow-y: auto; padding: 2px 14px 14px; display: flex; flex-direction: column; border-top: 1px dashed rgba(127, 240, 208, .35); font-size: .92rem; }
+.gaveta-corpo[hidden] { display: none; }
+.gaveta-corpo .holo-titulo { display: none; }
+.gaveta-corpo .holo-itens { margin-top: 12px; }
+.gaveta-corpo .holo-confirmar { margin-top: 14px; }
+.gaveta-corpo .holo-carimbo { width: fit-content; }
+
+@media (max-width: 1099px) {
+  .pg-oficina .oficina { height: calc(100dvh - var(--nav-h)); }
+  .pg-oficina .volta-loja { display: none; }
+  .celular, .cel-tela { min-height: 0; }
+  .cel-msgs { min-height: 76px; }
+  .cel-opcoes, .cel-form, .cel-topo { flex: none; }
+}
+
+/* Celular em pé: recorte da bancada em cima, conversa embaixo */
+@media (max-width: 699px) {
+  .oficina { flex-direction: column; }
+  .palco { flex: 0 0 auto; height: clamp(180px, 30dvh, 290px); border-bottom: 3px solid var(--tinta); transition: height .28s cubic-bezier(.16, 1, .3, 1); }
+  .oficina.com-gaveta .palco { height: 118px; }
+  .oficina.com-gaveta .palco .cena { --z: 3.4; --fx: .56; --fy: .57; }
+  .gaveta-corpo { max-height: 34dvh; }
+  .palco .cena {
+    --z: 1.9; --fx: .52; --fy: .63; --w: calc(133.333cqh * var(--z));
+    width: var(--w); left: calc(50cqw - var(--fx) * var(--w)); top: calc(50cqh - var(--fy) * var(--w) * .75);
+    bottom: auto; transform: none;
+  }
+  .palco .balao, .palco .holo, .palco .feixe { display: none; }
+  .celular { min-height: 0; }
+  .cel-topo { padding: 10px 14px; padding-top: max(10px, env(safe-area-inset-top)); }
+  .cel-msgs { padding: 12px 14px; }
+}
+
+/* Tablet em pé: cena inteira em cima (com balão e tela holográfica), conversa embaixo */
+@media (min-width: 700px) and (max-width: 1099px) and (min-height: 561px) {
+  .oficina { flex-direction: column; }
+  .palco { flex: 0 0 auto; height: min(75vw, 56dvh); border-bottom: 3px solid var(--tinta); }
+  .gaveta { display: none !important; }
+  .cel-msgs { padding: 16px 24px; }
+  .cel-opcoes { padding: 0 24px 12px; }
+  .cel-topo { padding-top: max(14px, env(safe-area-inset-top)); }
+}
+
+/* Celular deitado: cena e conversa lado a lado */
+@media (orientation: landscape) and (max-height: 560px) and (min-width: 600px) {
+  .oficina { flex-direction: row; }
+  .palco { display: block; height: auto; border-bottom: 0; }
+  .palco .cena { width: min(100cqw, 133.333cqh); left: 50%; top: auto; bottom: 0; transform: translateX(-50%); }
+  .palco .balao, .palco .holo, .palco .feixe { display: none; }
+  .celular { flex: 0 0 auto; width: min(380px, 48vw); border-left: 3px solid var(--tinta); }
+  .cel-msgs { padding: 10px 12px; }
+  .cel-topo { padding: 8px 12px; }
+}
+
+@media (min-width: 1100px) {
+  .cel-link-loja { display: inline-flex; }
+  .gaveta { display: none !important; }
 }
 
 /* ---------- Área de rastreio ---------- */
@@ -334,7 +392,8 @@ a { color: var(--cobre2); }
 @media (max-width: 860px) {
   .rastreio-palco { grid-template-columns: 1fr; }
   .rastreio-lumi { flex-direction: row; align-items: flex-end; gap: 10px; }
-  .rastreio-lumi .lumi { width: 90px; margin-bottom: 0; order: -1; }
+  .rastreio-lumi .lumi { width: 90px; margin-bottom: 0; }
+  .rastreio-lumi .lumi-lugar { order: -1; flex: none; }
   .rastreio-lumi .balao-solto { margin-bottom: 30px; }
   .rastreio-lumi .balao-solto::after { left: -10px; bottom: 18px; transform: rotate(135deg); }
   .rastreio-form { grid-template-columns: 1fr; }
