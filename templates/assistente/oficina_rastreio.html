@@ -38,7 +38,7 @@
           {% for m in messages %}<p class="aviso" role="alert">{{ m }}</p>{% endfor %}
 
           {% if pedido %}
-          <div class="pedido-cab">
+          <div class="pedido-cab" data-guardar-pedido data-codigo="{{ pedido.codigo }}" data-email="{{ pedido.email }}">
             <h2>{{ pedido.codigo }}</h2>
             <p>Para {{ pedido.cliente_nome }} · {{ pedido.cidade }}/{{ pedido.uf }} · <strong>{{ pedido.get_status_display }}</strong></p>
           </div>
@@ -77,6 +77,12 @@
             <li class="total"><span>Total com frete</span><span>{{ pedido.total|brl }}</span></li>
           </ul>
           {% endif %}
+
+          <section class="meus-pedidos" data-meus-pedidos aria-labelledby="mp-titulo" hidden>
+            <h2 id="mp-titulo">Seus pedidos neste aparelho</h2>
+            <p>Toque no código para acender o caminho. Os avisos chegam quando o pedido muda de etapa.</p>
+            <ul class="mp-lista"></ul>
+          </section>
         </div>
       </div>
       <div class="monitor-pe" aria-hidden="true"></div>
@@ -85,4 +91,5 @@
   <div class="rastreio-bancada" aria-hidden="true"></div>
   <div class="rastreio-chao" aria-hidden="true"></div>
 </div>
+{% include "aplicativo/inc/nav.html" with aba="rastreio" %}
 {% endblock %}

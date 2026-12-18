@@ -73,6 +73,18 @@ Arte 2D chapada com contorno escuro de 3 px (`#0e1311`), no clima de desenho ani
 - **Rastreio**: a tela do monitor em verde de fósforo; a linha do tempo é um circuito (ilhas de solda e trilhas ortogonais em cobre). No celular ele vira vertical.
 - Com movimento reduzido, radar, cursor, corrente nas trilhas, LED, piscar da tela e respiração da Lumi ficam parados.
 
+## App da Lumi (PWA)
+
+O app é a Oficina em cada aparelho: a cena é uma arte só, e cada tamanho de tela escolhe o enquadramento, sem redesenho.
+
+- **Celular em pé**: recorte da bancada (`--z`, `--fx`, `--fy` no `.cena`), com a Lumi e o terminal de rastreio no centro. Com a gaveta do pedido aberta, o recorte encolhe e aproxima o rosto da Lumi.
+- **Gaveta do pedido**: a tela holográfica no celular. Alça com nome, itens e total; o corpo abre só na revisão e recolhe depois da confirmação. O botão **Confirmar pedido** existe só na tela holográfica, nunca repetido nas respostas rápidas.
+- **Tablet em pé**: cena inteira em cima, com balão e tela holográfica; conversa embaixo. **Celular deitado**: cena e conversa lado a lado, revisão na gaveta.
+- **Barra do app**: quatro destinos (Oficina, Loja, Rastreio, Carrinho), borda superior de 3 px em `tinta`, item atual em cobre com um traço de 3 px no topo. Na loja, só aparece com o app instalado.
+- **Ícone**: a Lumi chapada (vidro creme, rosca de cobre, sorriso de filamento) sobre o verde da placa, com trilhas ao fundo. A versão maskable mantém tudo dentro de 80%.
+- **Sem conexão**: a Lumi apagada (humor `pausada`) no monitor de rastreio.
+- Textos dentro da arte que precisam caber num objeto desenhado (o "RASTREIO_" do terminal) usam `cqw` da cena, não o piso de 13 px, para não vazar quando a cena fica pequena.
+
 ## Do's and Don'ts
 
 - Não faça: texto em degradê, brilho radial atrás da abertura, faixa lateral nas mensagens, "✓" em texto como ícone (use o ponto de solda), roxo.

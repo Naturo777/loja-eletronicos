@@ -1,0 +1,26 @@
+{% extends "assistente/oficina_base.html" %}{% load static %}
+{% block titulo %}Sem conexão · Oficina da Lumi{% endblock %}
+{% block corpo %}pg-rastreio{% endblock %}
+{% block conteudo %}
+<div class="rastreio">
+  <div class="rastreio-palco offline-palco">
+    <div class="rastreio-lumi">
+      <p class="balao-solto">Fiquei sem sinal aqui na oficina. Assim que a conexão voltar, eu acendo de novo.</p>
+      <div class="lumi-lugar" data-humor="pausada" style="position:static;width:auto">{% include "assistente/inc/lumi.html" %}</div>
+    </div>
+    <div>
+      <div class="monitor">
+        <div class="monitor-tela">
+          <h1>Sem conexão</h1>
+          <p class="sub">Comprar e consultar o rastreio precisam de internet. As páginas que você já abriu continuam guardadas neste aparelho.</p>
+          <button type="button" class="offline-tentar" onclick="location.reload()">Tentar de novo</button>
+        </div>
+      </div>
+      <div class="monitor-pe" aria-hidden="true"></div>
+    </div>
+  </div>
+  <div class="rastreio-bancada" aria-hidden="true"></div>
+  <div class="rastreio-chao" aria-hidden="true"></div>
+</div>
+{% include "aplicativo/inc/nav.html" %}
+{% endblock %}

@@ -19,6 +19,13 @@ Loja de eletrônicos completa, feita como projeto de portfólio: vitrine para o 
 - **Oficina da Lumi** (`/oficina/`): atendimento guiado num cenário 2D de garagem-oficina. A Lumi, uma lâmpada atrás da bancada, pergunta o nome, mostra os produtos por seção, projeta o pedido numa tela holográfica (itens, frete pela UF, total e valor no Pix) e, ao confirmar, deixa o carrinho pronto e leva ao checkout. Fora dos botões ela responde pela mesma API do chat; xingamentos pausam o atendimento. No celular, a conversa ocupa a tela e a tela holográfica vira um cartão
 - **Área de rastreio** (`/oficina/rastreio/`): com o código do pedido e o e-mail, a linha do tempo da entrega aparece como um circuito: ilhas de solda ligadas por trilhas de cobre, acesas até a etapa atual, com um LED verde piscando onde o pacote está
 
+**App da Lumi (PWA)**, instalável no Android, iPhone, iPad, Windows, macOS e Linux
+- Abre direto na Oficina; no celular a cena vira um recorte da bancada (Lumi e terminal de rastreio) com a conversa embaixo, no tablet em pé a cena inteira fica em cima, e no celular deitado cena e conversa ficam lado a lado
+- A tela holográfica vira uma gaveta no celular, que não cobre a conversa
+- Mesma métrica de atendimento da Cake: entrega e frete só entram depois de confirmar o pedido
+- Barra de navegação (Oficina, Loja, Rastreio, Carrinho), funciona sem internet nas páginas já abertas
+- "Seus pedidos neste aparelho" no rastreio e avisos push quando o pedido muda de etapa
+
 **Painel do administrador** (`/painel/`, só para usuários da equipe)
 - **Contabilidade:** receita, custos, lucro ou déficit e ticket médio de 7, 30 ou 90 dias, comparados ao período anterior; demonstrativo do resultado; lucros e déficits por mês; receita por categoria; despesas por categoria
 - **Acompanhamento de mercadoria:** gráfico de velas diárias do estoque (abertura, máxima, mínima, fechamento), média móvel de 7 dias, linha de estoque mínimo, volume de vendas por dia, lista de acompanhamento por categoria com variação semanal, alertas (esgotado, abaixo do mínimo, entrega atrasada), histórico de movimentos e reposição de estoque
@@ -115,6 +122,24 @@ Sem essas credenciais, nada muda: o rastreio continua sendo atualizado à mão n
 
 No Windows, use o Agendador de Tarefas como no exemplo da planilha, com `atualizar_rastreio`.
 
+## App da Lumi (PWA)
+
+A loja inteira é um app instalável. O `manifest.webmanifest` abre o app na Oficina, e o service worker (`/sw.js`) guarda a Oficina, o rastreio e os arquivos estáticos para funcionar sem internet nas páginas já visitadas.
+
+**Instalar:** no Chrome ou Edge (Android, Windows, macOS, Linux), aparece o botão **Instalar app** na Oficina ou o ícone de instalar na barra de endereço. No iPhone e no iPad, use **Compartilhar > Adicionar à Tela de Início** no Safari (o botão da Oficina mostra esse passo a passo).
+
+O app precisa de HTTPS (o Render já entrega). Em `localhost` funciona sem HTTPS para testes.
+
+**Avisos push** quando o pedido muda de etapa (pelo painel, pelos Correios ou pelo admin):
+
+1. Gere as chaves: `python manage.py gerar_vapid`
+2. Copie `VAPID_PUBLIC_KEY` e `VAPID_PRIVATE_KEY` para o `.env` e ajuste `VAPID_CONTATO`.
+3. No rastreio, o cliente toca em **Avisar quando mudar**. No iPhone e no iPad, os avisos só funcionam com o app na Tela de Início (iOS 16.4 ou mais novo).
+
+Sem as chaves, o botão de avisos não aparece e o resto do app funciona normalmente. Os pedidos guardados no aparelho ficam só no navegador do cliente (código e e-mail); o servidor confere o e-mail antes de mostrar ou inscrever um pedido.
+
+Os ícones são desenhados por código: `python manage.py gerar_icones`.
+
 ## WhatsApp
 
 O webhook fica em `/whatsapp/webhook/` e segue a WhatsApp Cloud API:
@@ -166,6 +191,7 @@ config/       configurações e URLs
 loja/         modelos, vitrine, carrinho, checkout, rastreio, avaliações, script popular_loja
 painel/       contabilidade, mercadoria (velas de estoque), entregas, planilha Excel
 assistente/   assistente virtual (Claude ou demo) e webhook do WhatsApp
+aplicativo/   app instalável (manifest, service worker, ícones) e avisos push
 templates/    HTML da loja e do painel
 static/       CSS, JavaScript e ícones
 ```

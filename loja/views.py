@@ -112,9 +112,9 @@ def checkout(request):
     if not itens:
         messages.info(request, "Seu carrinho está vazio.")
         return redirect("loja:catalogo")
-    inicial = {}
+    inicial = {"uf": request.session.get("checkout_uf", "RJ")}
     if request.user.is_authenticated:
-        inicial = {"cliente_nome": request.user.get_full_name() or request.user.first_name, "email": request.user.email}
+        inicial.update(cliente_nome=request.user.get_full_name() or request.user.first_name, email=request.user.email)
     form = CheckoutForm(request.POST or None, initial=inicial)
     if request.method == "POST" and form.is_valid():
         try:
@@ -123,12 +123,13 @@ def checkout(request):
             messages.error(request, str(e))
             return redirect("loja:carrinho")
         request.session["carrinho"] = {}
+        request.session.pop("checkout_uf", None)
         request.session["ultimo_pedido"] = pedido.codigo
         return redirect("loja:pedido_confirmado", codigo=pedido.codigo)
     subtotal = sum(i["total"] for i in itens)
     return render(request, "loja/checkout.html", {
         "form": form, "itens": itens, "subtotal": subtotal,
-        "frete": servicos.calcular_frete(form["uf"].value() or "RJ", subtotal),
+        "frete": servicos.calcular_frete(form["uf"].value() or inicial["uf"], subtotal),
     })
 
 

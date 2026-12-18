@@ -1,6 +1,7 @@
 // Oficina da Lumi: o atendimento guiado da Nexo.
 // Mesma esteira da Cake: saudação → nome → escolha dos produtos → revisão na tela
-// holográfica → confirmação → pagamento. Fora dos botões, a Lumi responde pela API do chat.
+// holográfica → confirmação → só então a entrega (estado e frete) → pagamento.
+// Fora dos botões, a Lumi responde pela API do chat.
 (function () {
   const dados = JSON.parse(document.getElementById("dados-oficina").textContent);
   const csrf = document.querySelector("meta[name=csrf-token]").content;
@@ -9,6 +10,7 @@
   const lumi = $("lumi"), balaoTexto = $("balao-texto"), balaoVoce = $("balao-voce");
   const holos = [...document.querySelectorAll("[data-holo]")];
   const holoMovel = document.querySelector("[data-holo-movel]");
+  const gaveta = $("gaveta"), gavetaAlca = $("gaveta-alca"), gavetaResumo = $("gaveta-resumo");
   const reduzido = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   const brl = (v) => "R$ " + v.toFixed(2).replace(".", ",").replace(/\B(?=(\d{3})+(?!\d))/g, ".");
@@ -119,19 +121,22 @@
     let html = `<h2 class="holo-titulo">${esc(titulo)}</h2>`;
     if (!estado.itens.length) {
       html += `<div class="holo-vazio">
-        <svg viewBox="0 0 120 100" aria-hidden="true"><path d="M20 38L60 20L100 38L60 56Z"/><path d="M20 38V72L60 90V56M100 38V72L60 90"/><path d="M40 29L80 47V60"/></svg>
+        <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 6L56 18V46L32 58L8 46V18Z"/><path d="M8 18L32 30L56 18M32 30V58"/></svg>
         <p>Conforme você escolhe, eu projeto o pedido aqui.</p></div>`;
     } else {
       html += `<ul class="holo-itens">` + estado.itens.map((i) =>
         `<li><span class="hi-nome">${i.quantidade}× ${esc(i.nome)}</span><span class="hi-linha"></span><span class="hi-preco">${brl(i.preco * i.quantidade)}</span></li>`).join("") + `</ul>`;
+      const freteTxt = c.frete === null ? "depois da confirmação" : c.frete === 0 ? "grátis" : brl(c.frete);
+      const freteRot = estado.uf ? `Frete (${estado.uf})` : "Frete";
       html += `<dl class="holo-contas">
         <div><dt>Produtos</dt><dd>${brl(c.subtotal)}</dd></div>
-        <div><dt>Frete${estado.uf ? " (" + estado.uf + ")" : ""}</dt><dd>${c.frete === null ? "informe o estado" : c.frete === 0 ? "grátis" : brl(c.frete)}</dd></div>
+        <div><dt>${freteRot}</dt><dd>${freteTxt}</dd></div>
         <div class="holo-total"><dt>Total</dt><dd>${brl(c.total)}</dd></div>
         ${c.frete === null ? "" : `<div class="holo-pix"><dt>No Pix (5% off)</dt><dd>${brl(c.pix)}</dd></div>`}
       </dl>`;
       if (estado.confirmado) {
-        html += `<div class="holo-carimbo"><strong>Pedido confirmado!</strong><span>Indo para o pagamento</span></div>`;
+        const sub = estado.passo === "pagamento" ? "Indo para o pagamento" : "Falta só a entrega";
+        html += `<div class="holo-carimbo"><strong>Pedido confirmado!</strong><span>${sub}</span></div>`;
       } else if (estado.passo === "revisao") {
         html += `<button type="button" class="holo-confirmar" data-confirmar>Confirmar pedido</button>`;
       }
@@ -139,7 +144,9 @@
     holos.forEach((h) => { h.innerHTML = html; });
     if (holoMovel) {
       holoMovel.innerHTML = html;
-      holoMovel.hidden = !estado.itens.length;
+      gaveta.hidden = !estado.itens.length;
+      const n = estado.itens.reduce((s, i) => s + i.quantidade, 0);
+      gavetaResumo.innerHTML = `<strong>${esc(titulo)}</strong><span>${n} ${n === 1 ? "item" : "itens"} · ${brl(c.total)}${estado.confirmado ? " · confirmado" : ""}</span>`;
     }
     document.querySelectorAll("[data-confirmar]").forEach((b) => b.addEventListener("click", () => {
       clienteDiz("Confirmar pedido");
@@ -152,6 +159,16 @@
       holo.classList.add("piscou");
     }
   }
+
+  function abrirGaveta(abrir) {
+    if (!gaveta || gaveta.hidden) return;
+    gavetaAlca.setAttribute("aria-expanded", String(abrir));
+    holoMovel.hidden = !abrir;
+    gaveta.classList.toggle("aberta", abrir);
+    document.querySelector(".oficina").classList.toggle("com-gaveta", abrir);
+    if (abrir) holoMovel.scrollTop = 0;
+  }
+  if (gavetaAlca) gavetaAlca.addEventListener("click", () => abrirGaveta(gavetaAlca.getAttribute("aria-expanded") !== "true"));
 
   function esc(t) {
     const d = document.createElement("div");
@@ -206,7 +223,7 @@
   function depoisDeAdicionar() {
     return [
       { rotulo: "Escolher mais um produto", acao: () => menuPrincipal("Bora! Qual seção da oficina agora?") },
-      { rotulo: "Revisar pedido", principal: true, acao: pedirUf },
+      { rotulo: "Revisar pedido", principal: true, acao: revisar },
     ];
   }
 
@@ -214,6 +231,7 @@
     const ja = estado.itens.find((i) => i.id === p.id);
     if (ja) ja.quantidade += q; else estado.itens.push({ id: p.id, nome: p.nome, preco: p.preco, quantidade: q });
     estado.confirmado = false;
+    estado.uf = "";
     humor("escrevendo");
     desenharHolo();
     setTimeout(() => humor("ocioso"), 900);
@@ -221,63 +239,69 @@
     estado.passo = "mais";
   }
 
-  function pedirUf() {
+  // Revisão: só os produtos. Entrega e frete ficam para depois da confirmação (regra da Cake).
+  function revisar() {
     if (!estado.itens.length) {
       menuPrincipal("A tela ainda está vazia. Escolhe uma seção da oficina pra começar?");
       return;
     }
-    estado.passo = "uf";
-    const opts = ["RJ", "SP", "MG", "ES"].map((uf) => ({ rotulo: uf, acao: () => definirUf(uf) }));
-    opts.push({ rotulo: "Outro estado", acao: () => lumiDiz("Digita a sigla do seu estado, por exemplo BA ou PR.") });
-    lumiDiz("Pra calcular o frete, me diz o seu estado.", opts);
-  }
-
-  function definirUf(uf) {
-    estado.uf = uf;
     estado.passo = "revisao";
+    estado.uf = "";
     desenharHolo();
-    const c = contas();
-    const frete = c.frete === 0 ? "O frete sai grátis." : `O frete para ${uf} fica ${brl(c.frete)}.`;
-    lumiDiz(`${frete} Confere o pedido na tela? Se estiver tudo certo, é só confirmar.`, [
-      { rotulo: "Confirmar pedido", principal: true, acao: confirmar },
+    abrirGaveta(true);
+    lumiDiz("Confere o pedido na tela. Se estiver tudo certo, é só tocar em Confirmar pedido ali na tela.", [
       { rotulo: "Escolher mais um produto", acao: () => menuPrincipal("Claro! Qual seção da oficina?") },
       { rotulo: "Recomeçar o pedido", acao: recomecar },
     ]);
   }
 
-  async function confirmar() {
+  function confirmar() {
     if (estado.passo !== "revisao" || estado.confirmado) return;
+    estado.confirmado = true;
+    estado.passo = "uf";
+    humor("feliz");
+    desenharHolo();
+    setTimeout(() => { humor("ocioso"); abrirGaveta(false); }, 1400);
+    const opts = ["RJ", "SP", "MG", "ES"].map((uf) => ({ rotulo: uf, acao: () => definirUf(uf) }));
+    opts.push({ rotulo: "Outro estado", acao: () => lumiDiz("Digita a sigla do seu estado, por exemplo BA ou PR.") });
+    lumiDiz("Pedido confirmado! Agora me conta como prefere receber: a van da Nexo entrega em todo o Brasil. Pra qual estado vai?", opts);
+  }
+
+  async function definirUf(uf) {
+    estado.uf = uf;
+    estado.passo = "pagamento";
+    desenharHolo();
     humor("pensando");
     mostrarOpcoes([]);
+    const c = contas();
+    const frete = c.frete === 0 ? "O frete sai grátis." : `O frete para ${uf} fica ${brl(c.frete)}.`;
     try {
       const r = await fetch(dados.urls.carrinho, {
         method: "POST",
         headers: { "Content-Type": "application/json", "X-CSRFToken": csrf },
-        body: JSON.stringify({ itens: estado.itens.map((i) => ({ id: i.id, quantidade: i.quantidade })) }),
+        body: JSON.stringify({ uf, itens: estado.itens.map((i) => ({ id: i.id, quantidade: i.quantidade })) }),
       });
       const j = await r.json();
       if (!r.ok) throw new Error(j.erro || "falha");
-      estado.confirmado = true;
-      estado.passo = "confirmado";
       humor("feliz");
-      desenharHolo();
       const aviso = j.faltou && j.faltou.length ? ` Atenção: ${j.faltou.join(", ")} teve o estoque ajustado.` : "";
       lumiDiz([
-        "Pedido confirmado! Agora é só informar o endereço de entrega e escolher o pagamento: Pix com 5% de desconto, cartão em até 10x sem juros ou boleto." + aviso,
+        `${frete} Agora é só informar o endereço e escolher o pagamento: Pix com 5% de desconto, cartão em até 10x sem juros ou boleto.` + aviso,
         "A van da Nexo entrega em até 7 dias úteis depois do pagamento.",
       ], [{ rotulo: "Ir para o pagamento", href: j.checkout, principal: true }]);
       setTimeout(() => { window.location.href = j.checkout; }, reduzido ? 6000 : 4200);
     } catch (e) {
       humor("ocioso");
-      estado.passo = "revisao";
-      lumiDiz(`Deu um curto aqui: ${e.message === "falha" ? "não consegui falar com o caixa" : e.message} Quer tentar de novo?`, [
-        { rotulo: "Tentar de novo", principal: true, acao: confirmar },
+      estado.passo = "uf";
+      lumiDiz(`Deu um curto aqui: ${e.message === "falha" ? "não consegui falar com o caixa." : e.message} Quer tentar de novo?`, [
+        { rotulo: "Tentar de novo", principal: true, acao: () => definirUf(uf) },
         { rotulo: "Recomeçar o pedido", acao: recomecar },
       ]);
     }
   }
 
   function recomecar() {
+    abrirGaveta(false);
     estado.itens = [];
     estado.uf = "";
     estado.confirmado = false;
@@ -311,7 +335,7 @@
       const j = await r.json();
       humor("ocioso");
       const voltar = estado.itens.length && !estado.confirmado
-        ? [{ rotulo: "Revisar pedido", principal: true, acao: pedirUf }, { rotulo: "Escolher mais um produto", acao: () => menuPrincipal("Qual seção da oficina?") }]
+        ? [{ rotulo: "Revisar pedido", principal: true, acao: revisar }, { rotulo: "Escolher mais um produto", acao: () => menuPrincipal("Qual seção da oficina?") }]
         : [{ rotulo: "Ver produtos", acao: () => menuPrincipal("Qual seção da oficina?") }];
       if (/PED-?[A-Z0-9]{6}/i.test(texto)) voltar.unshift({ rotulo: "Ver no rastreio", href: dados.urls.rastreio });
       lumiDiz(j.resposta || "Não entendi bem. Pode reformular?", voltar);
