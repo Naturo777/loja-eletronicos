@@ -1,0 +1,280 @@
+/* Oficina da Lumi em pixel art
+   Segue as duas imagens de referência do Marcelo (atendimento e rastreio). As peças de metal, cobre e LED
+   (parafusos, grades, alça, LEDs, abas, pés, placa, ícones das etapas e botões da barra) são recortes
+   dessas imagens, em static/img/pixel/. O corpo das molduras usa a textura do próprio metal das imagens,
+   para a peça se esticar sem deformar os detalhes. Carregado depois de oficina.css e app.css. */
+
+@font-face {
+  font-family: "Pixelify Sans"; font-style: normal; font-display: swap; font-weight: 400 700;
+  src: url("../fonts/pixelify-sans-latin-wght-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Pixelify Sans"; font-style: normal; font-display: swap; font-weight: 400 700;
+  src: url("../fonts/pixelify-sans-latin-ext-wght-normal.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+:root {
+  --px-fonte: "Pixelify Sans", "Archivo", "Segoe UI", sans-serif;
+  --px-tinta: #120d09;          /* contorno das peças */
+  --px-metal: #c9ab95;          /* metal bege das molduras */
+  --px-metal-claro: #f3e6d4;
+  --px-metal-escuro: #7b6455;
+  --px-tela: #0c2a1f;           /* tela verde-escura */
+  --px-tela-2: #0b3324;         /* caixas de mensagem */
+  --px-verde: #4fbf86;          /* contorno verde das caixas */
+  --px-verde-claro: #40da86;    /* títulos do rastreio */
+  --px-ouro: #f2b33d;           /* contorno dos botões */
+  --px-laranja: #fc9536;        /* fala do cliente e botões de ação */
+  --px-creme: #f6ecd2;          /* texto claro */
+  --px-holo: #2ee59a;
+}
+
+/* Letra pixelada nos títulos, botões e rótulos, como as letras grandes das imagens. Texto corrido, códigos,
+   datas e valores ficam numa letra clara em negrito: em tamanho pequeno a pixelada confunde números (5 com 9, 2 com 8). */
+.pg-oficina, .pg-rastreio { --px-texto: "Archivo", "Segoe UI", Arial, sans-serif; }
+.cel-nome strong, .holo-titulo, .holo-carimbo strong, .terminal-texto, .monitor-tela h1, .etapa h3,
+.pedido-cab h2, .pedido-itens li.total, .meus-pedidos h2, .app-nav a, .offline-tentar, .rastreio-form button {
+  font-family: var(--px-fonte); letter-spacing: .02em;
+}
+.msg, .balao, .balao-solto, .cel-form input, .rastreio-form input, .rastreio-form label, .etapa p, .pedido-itens li, .pedido-cab p,
+.monitor-tela .sub, .holo-itens, .holo-contas, .holo-vazio p, .op-nome, .op-preco, .cel-nome small, .opcao, .cel-link-loja,
+.volta-loja, .terminal-placa, .holo-confirmar, .gaveta-resumo, .correios-log, .meus-pedidos > p, .mp-item { font-family: var(--px-texto); }
+
+/* ---------- Cena: Voltar para a loja, balão, tela holográfica, terminal ---------- */
+.volta-loja {
+  border-radius: 10px; background: #072a19; border: 3px solid #91ac82; color: var(--px-creme);
+  box-shadow: 0 0 0 2px var(--px-tinta); font-weight: 700; font-size: 1em; padding: .4em 1em;
+}
+.volta-loja:hover { border-color: var(--px-ouro); }
+.balao { border-radius: 12px; border-width: 3px; background: #fdf1ca; }
+.balao-texto { font-weight: 700; color: #1b130a; }
+.cena { font-size: clamp(14px, 1.5cqw, 22px); }
+.balao-voce { color: #5b4a35; }
+
+.holo {
+  border: 3px solid var(--px-holo);
+  background: repeating-linear-gradient(to bottom, rgba(46, 229, 154, .08) 0 2px, transparent 2px 5px), rgba(0, 38, 25, .86);
+}
+.holo { font-size: .86em; } /* a cena cresceu a letra: o pedido, o total e o carimbo precisam caber juntos na tela */
+.holo-titulo { font-weight: 700; color: #4ff0a8; font-size: 1.7em; }
+.holo-vazio svg { stroke: var(--px-holo); }
+.feixe path { fill: var(--px-holo); opacity: .2; }
+.holo-confirmar { background: var(--px-holo); color: #02281a; font-weight: 700; }
+.holo-carimbo { border-color: var(--px-holo); }
+.holo-carimbo strong, .holo-total, .hi-preco { color: #4ff0a8; }
+
+.terminal-texto { font-family: var(--px-fonte); }
+.terminal-placa { font-family: var(--px-fonte); border-radius: 6px; box-shadow: 0 0 0 2px var(--px-tinta); }
+
+/* ---------- Conversa (tela do chat) ---------- */
+.cel-tela, .celular { background: var(--px-tela); }
+.cel-topo { background: var(--px-tela); border-bottom: 3px solid #1f8a55; padding: 12px 16px; }
+.cel-avatar {
+  border-radius: 10px; background: #3a2a10; border: 3px solid #c8952f; box-shadow: 0 0 0 2px var(--px-tinta);
+  clip-path: polygon(8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px), 0 8px);
+}
+.cel-nome strong { font-weight: 700; font-size: 1.45rem; color: var(--px-creme); line-height: 1; }
+.cel-nome small { color: var(--px-creme); font-weight: 500; font-size: .92rem; }
+.cel-nome small i { border-radius: 2px; background: #3fe07a; box-shadow: 0 0 6px #3fe07a; }
+.cel-link-loja {
+  border-radius: 10px; border: 3px solid #7fb38c; background: #0b3222; color: var(--px-creme);
+  font-weight: 700; font-size: .95rem; box-shadow: 0 0 0 2px var(--px-tinta);
+}
+.cel-link-loja:hover { border-color: var(--px-ouro); color: var(--px-creme); }
+
+.msg { border-radius: 10px; font-size: 1.02rem; line-height: 1.4; font-weight: 500; }
+.msg.lumi { background: var(--px-tela-2); border: 3px solid var(--px-verde); color: var(--px-creme); border-bottom-left-radius: 10px; }
+.msg.eu { background: var(--px-laranja); color: #1a0f08; border: 3px solid #a2541a; font-weight: 700; border-bottom-right-radius: 10px; }
+
+.opcao {
+  border-radius: 10px; border: 3px solid var(--px-ouro); background: #0b2013; color: var(--px-creme);
+  font-weight: 800; font-size: .95rem; padding: 6px 12px; min-height: 38px; box-shadow: 0 0 0 2px var(--px-tinta);
+}
+.opcao:hover { background: #1f2a12; color: #fff6dc; }
+.opcao.principal { background: var(--px-laranja); color: #1a0f08; border-color: #a2541a; }
+.opcao.principal:hover { background: #ffad5c; }
+.opcao-produto { border-color: var(--px-verde); background: var(--px-tela-2); }
+.opcao-produto:hover { border-color: var(--px-ouro); background: var(--px-tela-2); }
+.op-preco { color: var(--px-ouro); }
+
+.cel-form { background: var(--px-tela); border-top: 3px solid #1f8a55; }
+.cel-form input { border-radius: 10px; border: 3px solid #7fb38c; background: #0d251e; color: var(--px-creme); }
+.cel-form input::placeholder { color: #9bb5a3; }
+.cel-form input:focus { border-color: var(--px-ouro); }
+.cel-form button { background: var(--px-laranja); border: 3px solid var(--px-tinta); }
+.cel-form button:hover { background: #ffad5c; }
+
+.gaveta { border: 3px solid var(--px-holo); border-radius: 10px; }
+
+/* Moldura de metal do chat no desktop: textura do metal + peças recortadas da imagem de atendimento.
+   Tudo na escala 0,8 da imagem (a moldura da imagem tem 517 px de largura; aqui, 414). */
+@media (min-width: 1100px) {
+  .celular { width: 450px; padding: 16px 22px 40px 4px; background: transparent; position: relative; }
+  .cel-tela {
+    position: relative; border: 3px solid var(--px-tinta); border-radius: 0; overflow: hidden; box-shadow: 0 18px 40px rgba(0, 0, 0, .5);
+    padding: 26px 20px 46px;
+    clip-path: polygon(26px 0, calc(100% - 26px) 0, 100% 26px, 100% calc(100% - 26px), calc(100% - 26px) 100%, 26px 100%, 0 calc(100% - 26px), 0 26px);
+    background:
+      url("../img/pixel/chat-parafuso.webp") left 19px top 9px / 15px 14px no-repeat,
+      url("../img/pixel/chat-parafuso.webp") right 19px top 9px / 15px 14px no-repeat,
+      url("../img/pixel/chat-parafuso.webp") left 24px bottom 22px / 15px 14px no-repeat,
+      url("../img/pixel/chat-parafuso.webp") right 24px bottom 22px / 15px 14px no-repeat,
+      url("../img/pixel/chat-vent-esq.webp") left 52px top 4px / 50px 18px no-repeat,
+      url("../img/pixel/chat-vent-dir.webp") right 54px top 4px / 46px 18px no-repeat,
+      url("../img/pixel/chat-vent-baixo.webp") left 50px bottom 16px / 61px 22px no-repeat,
+      url("../img/pixel/chat-alca.webp") center bottom 3px / 122px 35px no-repeat,
+      url("../img/pixel/chat-leds.webp") right 52px bottom 17px / 58px 18px no-repeat,
+      linear-gradient(var(--px-tela), var(--px-tela)) content-box,
+      url("../img/pixel/chat-textura.webp") left top / 184px 18px repeat,
+      var(--px-metal);
+  }
+  /* filete verde da tela, por dentro do metal */
+  .cel-tela::before {
+    content: ""; position: absolute; inset: 22px 16px 42px; border: 3px solid #1f8a55; border-radius: 12px;
+    box-shadow: inset 0 0 0 2px #0a1a12; pointer-events: none; z-index: 1;
+  }
+  .cel-topo, .cel-form { background: transparent; }
+  /* abas de cobre nas laterais e pés de cobre embaixo (fora da moldura) */
+  .celular::before {
+    content: ""; position: absolute; inset: 60px 14px auto -4px; height: calc(100% - 150px); pointer-events: none;
+    background:
+      url("../img/pixel/chat-aba.webp") left top / 18px 48px no-repeat,
+      url("../img/pixel/chat-aba.webp") right top / 18px 48px no-repeat,
+      url("../img/pixel/chat-aba.webp") left bottom / 18px 48px no-repeat,
+      url("../img/pixel/chat-aba.webp") right bottom / 18px 48px no-repeat;
+  }
+  .celular::after {
+    content: ""; position: absolute; left: calc(4px + (100% - 26px - 387px) / 2); bottom: 8px; width: 387px; height: 33px; pointer-events: none;
+    background: url("../img/pixel/chat-pes.webp") center / 100% 100% no-repeat;
+  }
+}
+
+/* ---------- Rastreio: monitor de metal com a placa Nexo Eletrônicos ---------- */
+.monitor-caixa { position: relative; }
+.monitor {
+  margin-top: 26px; padding: 40px 30px 62px; border-radius: 0; border: 3px solid var(--px-tinta);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, .45);
+  clip-path: polygon(34px 0, calc(100% - 34px) 0, 100% 34px, 100% calc(100% - 34px), calc(100% - 34px) 100%, 34px 100%, 0 calc(100% - 34px), 0 34px);
+  background:
+    url("../img/pixel/chat-parafuso.webp") left 26px top 14px / 17px 16px no-repeat,
+    url("../img/pixel/chat-parafuso.webp") right 26px top 14px / 17px 16px no-repeat,
+    url("../img/pixel/chat-parafuso.webp") left 26px bottom 24px / 17px 16px no-repeat,
+    url("../img/pixel/chat-parafuso.webp") right 26px bottom 24px / 17px 16px no-repeat,
+    url("../img/pixel/mon-vent-esq.webp") left 13% top 6px / 65px 23px no-repeat,
+    url("../img/pixel/mon-vent-dir.webp") right 13% top 6px / 74px 23px no-repeat,
+    url("../img/pixel/mon-vent-baixo.webp") left 15% bottom 14px / 104px 32px no-repeat,
+    url("../img/pixel/mon-alca.webp") center bottom 2px / 278px 59px no-repeat,
+    url("../img/pixel/mon-leds.webp") right 15% bottom 16px / 95px 31px no-repeat,
+    url("../img/pixel/chat-textura.webp") left top / 230px 23px repeat,
+    var(--px-metal);
+}
+.monitor-placa {
+  position: absolute; z-index: 2; left: 50%; top: 0; width: min(411px, 62%); height: auto; transform: translateX(-50%);
+  filter: drop-shadow(0 3px 0 rgba(0, 0, 0, .35));
+}
+.monitor-caixa::before, .monitor-caixa::after {
+  content: ""; position: absolute; top: 120px; width: 22px; height: calc(100% - 300px); pointer-events: none; z-index: 1;
+  background: url("../img/pixel/mon-aba.webp") center top / 22px 47px no-repeat, url("../img/pixel/mon-aba.webp") center bottom / 22px 47px no-repeat;
+}
+.monitor-caixa::before { left: -8px; }
+.monitor-caixa::after { right: -8px; }
+.monitor-pe { width: min(842px, 94%); height: 68px; margin: -4px auto 0; border: 0; border-radius: 0; background: url("../img/pixel/mon-pes.webp") center top / contain no-repeat; }
+
+.monitor-tela {
+  position: relative; border-radius: 14px; border: 3px solid #2e6b48; box-shadow: 0 0 0 3px var(--px-tinta);
+  background: repeating-linear-gradient(to bottom, rgba(64, 218, 134, .05) 0 2px, transparent 2px 5px), #0b3323;
+  color: var(--px-creme);
+}
+.monitor-tela h1 {
+  display: flex; align-items: center; gap: 14px; font-weight: 700; color: var(--px-verde-claro); letter-spacing: .01em;
+  font-size: clamp(1.7rem, 3.4vw, 2.6rem); padding-right: 130px;
+}
+.monitor-tela h1 img { width: clamp(44px, 5vw, 70px); height: auto; flex: none; }
+.monitor-circuito { position: absolute; right: 20px; top: 16px; width: 122px; height: auto; pointer-events: none; opacity: .9; }
+.monitor-tela .sub { color: var(--px-creme); font-size: 1.12rem; font-weight: 600; margin-left: calc(clamp(44px, 5vw, 70px) + 14px); }
+.rastreio-form label { color: var(--px-creme); font-weight: 700; font-size: 1.05rem; }
+.rastreio-form input { border-radius: 8px; border: 3px solid #367c4c; background: #011b0c; color: var(--px-creme); font-weight: 600; font-size: 1.05rem; }
+.rastreio-form input:focus { border-color: var(--px-verde-claro); }
+.rastreio-form button { border-radius: 8px; background: #f37f26; color: #1a0f08; font-weight: 700; font-size: 1.1rem; box-shadow: inset 0 -4px 0 #b4561a; }
+.rastreio-form button:hover { background: #ff9a48; }
+.pedido-cab, .pedido-itens, .correios-log, .meus-pedidos { border-top: 3px dashed #2e7a4a; }
+.pedido-cab h2 { font-weight: 700; font-size: 1.75rem; color: var(--px-creme); letter-spacing: .04em; }
+.pedido-cab p { color: var(--px-creme); }
+.pedido-cab strong { color: var(--px-verde-claro); }
+
+/* Linha do tempo: ícone de cada etapa, LED e linha de cobre reta entre os LEDs (tracejada depois da etapa atual) */
+.trilhas { display: none; }
+.etapas { gap: 0; }
+.etapa { position: relative; padding: 0 10px; }
+.etapa-icone { height: 58px; display: flex; align-items: flex-end; justify-content: center; margin-bottom: 8px; }
+.etapa-icone img { max-height: 58px; max-width: 100%; width: auto; height: auto; }
+.etapa.proximo .etapa-icone img { opacity: .55; }
+.ilha {
+  width: 36px; height: 36px; border: 0; border-radius: 0; margin: 0 0 14px; background: url("../img/pixel/led-apagado.webp") center / contain no-repeat;
+}
+.ilha::after { display: none; }
+.etapa.feito .ilha { background-image: url("../img/pixel/led-laranja.webp"); }
+.etapa.atual .ilha { width: 40px; height: 40px; margin: -2px 0 12px; background-image: url("../img/pixel/led-verde.webp"); animation: led-pixel 1.4s steps(2) infinite; }
+@keyframes led-pixel { 50% { filter: brightness(.7); } }
+.etapa:not(:last-child)::after {
+  content: ""; position: absolute; z-index: 0; top: calc(58px + 8px + 16px); left: calc(50% + 16px); width: calc(100% - 32px); height: 5px;
+  background: #f6ae38; box-shadow: 0 0 0 2px #3b2507;
+}
+.etapa.atual::after, .etapa.proximo:not(:last-child)::after {
+  background: repeating-linear-gradient(90deg, #6aa77c 0 12px, transparent 12px 20px); box-shadow: none;
+}
+.etapa > div { padding: 0 4px; }
+.etapa + .etapa > div { border-left: 3px solid #1d5c39; }
+.etapa h3 { font-weight: 700; color: var(--px-creme); font-size: 1.2rem; line-height: 1.1; }
+.etapa.proximo h3 { color: #6fbf92; }
+.etapa p { color: var(--px-creme); opacity: .92; font-size: .9rem; font-weight: 500; }
+.etapa .detalhe { color: var(--px-verde-claro); opacity: 1; }
+.etapa.proximo p, .etapa.proximo .detalhe { color: #8fbfa2; }
+.pedido-itens li { color: var(--px-creme); font-size: 1.05rem; font-weight: 500; }
+.pedido-itens li.total { color: var(--px-verde-claro); font-size: 1.4rem; }
+.rastreio-lumi .balao-solto { font-weight: 700; color: #1b130a; background: #fdf1ca; border-radius: 12px; font-size: 1.02rem; }
+.rastreio-lumi .balao-solto::after { background: #fdf1ca; }
+.rastreio-lumi .lumi { margin-bottom: -10px; }
+.rastreio-bancada { background: linear-gradient(#d3d8dd 0 9px, #8e98a3 9px); height: 30px; }
+
+@media (max-width: 860px) {
+  .monitor { padding: 34px 14px 56px; clip-path: polygon(20px 0, calc(100% - 20px) 0, 100% 20px, 100% calc(100% - 20px), calc(100% - 20px) 100%, 20px 100%, 0 calc(100% - 20px), 0 20px);
+    background:
+      url("../img/pixel/mon-alca.webp") center bottom 2px / 186px 40px no-repeat,
+      url("../img/pixel/mon-leds.webp") right 18px bottom 14px / 64px 21px no-repeat,
+      url("../img/pixel/mon-vent-baixo.webp") left 18px bottom 12px / 70px 22px no-repeat,
+      url("../img/pixel/chat-textura.webp") left top / 230px 23px repeat, var(--px-metal); }
+  .monitor-placa { width: min(300px, 80%); }
+  .monitor-caixa::before, .monitor-caixa::after { display: none; }
+  .monitor-circuito { display: none; }
+  .monitor-tela h1 { padding-right: 0; }
+  .monitor-tela .sub { margin-left: 0; }
+  .etapa { padding: 0 0 18px; }
+  .etapa-icone { position: absolute; left: 44px; top: -6px; height: 34px; margin: 0; width: 56px; }
+  .etapa-icone img { max-height: 34px; }
+  .etapa > div { padding-left: 64px; }
+  .etapa + .etapa > div { border-left: 0; }
+  .etapa:not(:last-child)::after { top: 36px; left: 15px; width: 5px; height: calc(100% - 30px); }
+  .etapa.atual::after, .etapa.proximo:not(:last-child)::after { background: repeating-linear-gradient(180deg, #6aa77c 0 10px, transparent 10px 16px); }
+  .ilha, .etapa.atual .ilha { margin: 0; flex: none; }
+}
+
+/* ---------- Barra do app: botões de metal verde (recortes da imagem de rastreio) ---------- */
+.pg-oficina .app-nav, .pg-rastreio .app-nav {
+  gap: 6px; padding: 7px 7px calc(7px + env(safe-area-inset-bottom)); background: #0d1612; border-top: 3px solid var(--px-metal);
+}
+@media (max-width: 1099px) { .pg-oficina, .pg-rastreio { --nav-h: calc(74px + env(safe-area-inset-bottom)); } }
+.pg-oficina .app-nav a, .pg-rastreio .app-nav a {
+  border-style: solid; border-width: 9px; border-image: url("../img/pixel/nav-off.webp") 34 fill / 10px stretch; background: transparent;
+  color: var(--px-creme); font-family: var(--px-fonte); font-weight: 700; font-size: .86rem; letter-spacing: .02em;
+}
+.pg-oficina .app-nav a[aria-current="page"], .pg-rastreio .app-nav a[aria-current="page"] {
+  border-image-source: url("../img/pixel/nav-on.webp"); color: #f7c548;
+}
+.pg-oficina .app-nav a[aria-current="page"]::before, .pg-rastreio .app-nav a[aria-current="page"]::before { display: none; }
+.pg-oficina .app-nav svg, .pg-rastreio .app-nav svg { width: 22px; height: 22px; stroke-width: 2.2; }
+.pg-oficina .app-nav-qtd, .pg-rastreio .app-nav-qtd { top: -2px; border-color: #082215; }
+
+@media (prefers-reduced-motion: reduce) { .etapa.atual .ilha { animation: none; } }

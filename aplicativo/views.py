@@ -54,8 +54,10 @@ def manifest(request):
 def service_worker(request):
     precache = [
         reverse("assistente:oficina"), reverse("assistente:oficina_rastreio"), reverse("aplicativo:offline"),
-        static("css/oficina.css"), static("js/oficina.js"), static("aplicativo/app.css"), static("aplicativo/app.js"),
-        static("img/oficina/cena.svg"), static("img/oficina/frente.svg"),
+        static("css/oficina.css"), static("css/pixel.css"), static("js/oficina.js"),
+        static("fonts/pixelify-sans-latin-wght-normal.woff2"), static("aplicativo/app.css"), static("aplicativo/app.js"),
+        static("img/oficina/cena.webp"), static("img/oficina/frente.webp"), static("img/oficina/parede.webp"), static("img/oficina/chao.webp"),
+        static("img/lumi/lumi.webp"), static("img/lumi/lumi-400.webp"), static("img/lumi/lumi-rosto.webp"),
         static("aplicativo/icones/lumi-192.png"), static("aplicativo/icones/lumi-badge.png"),
     ]
     resp = render(request, "aplicativo/sw.js", {"versao": VERSAO, "precache": json.dumps(precache),
