@@ -18,10 +18,12 @@
       <div class="lumi-lugar" data-humor="{% if pedido.status == 'entregue' %}feliz{% else %}ocioso{% endif %}" style="position:static;width:auto">{% include "assistente/inc/lumi.html" %}</div>
     </div>
 
-    <div>
+    <div class="monitor-caixa">
+      <img class="monitor-placa" src="{% static 'img/pixel/mon-placa.webp' %}" alt="Nexo Eletrônicos" width="457" height="68">
       <div class="monitor">
         <div class="monitor-tela">
-          <h1>Rastreio do pedido</h1>
+          <img class="monitor-circuito" src="{% static 'img/pixel/mon-circuito.webp' %}" alt="" width="150" height="112">
+          <h1><img src="{% static 'img/pixel/mon-caixa.webp' %}" alt="" width="86" height="83">Rastreio do pedido</h1>
           <p class="sub">Da bancada da oficina até o seu endereço.</p>
           <form class="rastreio-form" method="get">
             <div>
@@ -53,6 +55,7 @@
             <ol class="etapas" aria-label="Linha do tempo da entrega">
               {% for e in etapas %}
               <li class="etapa {{ e.estado }}"{% if e.estado == "atual" %} aria-current="step"{% endif %}>
+                <span class="etapa-icone" aria-hidden="true">{% with n=forloop.counter %}<img src="{% if n == 1 %}{% static 'img/pixel/etapa-1-check.webp' %}{% elif n == 2 %}{% static 'img/pixel/etapa-2-bancada.webp' %}{% elif n == 3 %}{% static 'img/pixel/etapa-3-van.webp' %}{% elif n == 4 %}{% static 'img/pixel/etapa-4-caixa.webp' %}{% else %}{% static 'img/pixel/etapa-5-casa.webp' %}{% endif %}" alt="" loading="lazy">{% endwith %}</span>
                 <span class="ilha" aria-hidden="true"></span>
                 <div>
                   <h3>{{ e.titulo }}</h3>

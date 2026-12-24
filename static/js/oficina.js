@@ -57,9 +57,17 @@
     b.className = "msg " + quem;
     b.textContent = texto;
     msgs.appendChild(b);
-    msgs.scrollTop = msgs.scrollHeight;
+    rolarFim();
     return b;
   }
+
+  // A área da conversa encolhe quando os botões aparecem (e quando a letra pixelada termina de carregar):
+  // rola de novo depois disso para a última fala não ficar escondida atrás dos botões.
+  function rolarFim() {
+    msgs.scrollTop = msgs.scrollHeight;
+    requestAnimationFrame(() => { msgs.scrollTop = msgs.scrollHeight; });
+  }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(rolarFim);
 
   let ultimaFalaCliente = "";
   function lumiDiz(textos, opts) {
@@ -102,6 +110,7 @@
       }
       opcoes.appendChild(el);
     });
+    rolarFim();
   }
 
   // ---------- tela holográfica ----------
