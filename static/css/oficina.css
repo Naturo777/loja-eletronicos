@@ -24,12 +24,14 @@ a { color: var(--cobre2); }
 .oficina { display: flex; height: 100dvh; }
 .palco { position: relative; flex: 1; min-width: 0; overflow: hidden; container-type: size; }
 .fundo {
-  --k: calc(min(100cqw, 133.333cqh) / 1200);
+  /* Sobras da tela larga: a mesma parede de tijolos e o mesmo piso da cena (recortes da arte, que se repetem
+     sem emenda), alinhados aos tijolos da imagem. --k é a escala da arte (1448 px de largura) na tela. */
+  --k: calc(min(100cqw, 133.333cqh) / 1448);
   position: absolute; inset: 0;
   background:
-    linear-gradient(to top, var(--chao) 0 calc(var(--k) * 250), var(--tinta) calc(var(--k) * 250) calc(var(--k) * 254), transparent calc(var(--k) * 254)),
-    repeating-linear-gradient(to bottom, transparent 0 calc(var(--k) * 18), #121815 calc(var(--k) * 18) calc(var(--k) * 20)),
-    var(--parede);
+    url("../img/oficina/chao.webp") calc(50cqw - var(--k) * 124) calc(100cqh - var(--k) * 118) / calc(var(--k) * 207) calc(var(--k) * 118) repeat-x,
+    url("../img/oficina/parede.webp") calc(50cqw + var(--k) * 356) calc(100cqh - var(--k) * 786) / calc(var(--k) * 298) calc(var(--k) * 212) repeat,
+    #173225;
 }
 .cena {
   position: absolute; left: 50%; bottom: 0; transform: translateX(-50%);
@@ -72,28 +74,15 @@ a { color: var(--cobre2); }
 
 /* ---------- A Lumi ---------- */
 .lumi-lugar { position: absolute; left: 49.6%; top: 48.2%; width: 15.8%; transform-origin: 50% 85%; transition: transform .45s cubic-bezier(.16, 1, .3, 1); }
-.lumi { display: block; width: 100%; height: auto; overflow: visible; }
-.lumi-vidro { fill: var(--vidro); }
-.lumi-miolo { fill: var(--lampada); opacity: .55; transition: opacity .3s, fill .3s; }
-.lumi-contorno { fill: none; stroke: var(--tinta); stroke-width: 3; }
-.lumi-halo { fill: #ffe7a3; opacity: .1; transform-origin: 100px 96px; transition: opacity .4s, transform .4s; }
-.lumi-halo-2 { opacity: .12; animation: respirar 4.5s ease-in-out infinite; }
-@keyframes respirar { 50% { transform: scale(1.06); opacity: .18; } }
-.lumi-olho-fechado, .lumi-boca-feliz { display: none; }
-.lumi-lugar.piscando .lumi-olho-aberto { display: none; }
-.lumi-lugar.piscando .lumi-olho-fechado { display: inline; }
-
-.lumi-lugar[data-humor="pensando"] .lumi-filamento { animation: tremeluz .5s steps(2) infinite; }
-.lumi-lugar[data-humor="pensando"] .lumi-miolo { animation: tremeluz-miolo .9s ease-in-out infinite; }
-@keyframes tremeluz { 50% { opacity: .35; } }
-@keyframes tremeluz-miolo { 50% { opacity: .25; } }
+.lumi { display: block; width: 100%; height: auto; transition: filter .35s, transform .35s cubic-bezier(.16, 1, .3, 1); }
+.lumi-lugar[data-humor="ocioso"] .lumi { animation: respirar-lumi 4.5s ease-in-out infinite; }
+.lumi-lugar[data-humor="pensando"] .lumi { animation: tremeluz-lumi .9s steps(3) infinite; }
 .lumi-lugar[data-humor="escrevendo"] { transform: rotate(7deg); }
-.lumi-lugar[data-humor="feliz"] .lumi-olho-aberto, .lumi-lugar[data-humor="feliz"] .lumi-boca-normal { display: none; }
-.lumi-lugar[data-humor="feliz"] .lumi-olho-fechado, .lumi-lugar[data-humor="feliz"] .lumi-boca-feliz { display: inline; }
-.lumi-lugar[data-humor="feliz"] .lumi-miolo { opacity: .9; }
-.lumi-lugar[data-humor="feliz"] .lumi-halo { opacity: .2; transform: scale(1.12); }
-.lumi-lugar[data-humor="pausada"] .lumi-miolo { fill: #d9ccb0; opacity: .5; }
-.lumi-lugar[data-humor="pausada"] .lumi-halo { opacity: 0; animation: none; }
+.lumi-lugar[data-humor="feliz"] .lumi { filter: brightness(1.12) saturate(1.1) drop-shadow(0 0 1.2em rgba(255, 214, 120, .45)); animation: pulinho-lumi .6s cubic-bezier(.16, 1, .3, 1); }
+.lumi-lugar[data-humor="pausada"] .lumi { filter: grayscale(.85) brightness(.62); }
+@keyframes respirar-lumi { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.07) drop-shadow(0 0 .8em rgba(255, 214, 120, .3)); } }
+@keyframes tremeluz-lumi { 0% { filter: brightness(1); } 33% { filter: brightness(1.18); } 66% { filter: brightness(.9); } }
+@keyframes pulinho-lumi { 0% { transform: translateY(0); } 40% { transform: translateY(-6%); } 100% { transform: translateY(0); } }
 
 /* ---------- Balão de fala ---------- */
 .balao {
@@ -167,7 +156,7 @@ a { color: var(--cobre2); }
 .cel-tela { flex: 1; display: flex; flex-direction: column; min-height: 0; background: var(--placa2); }
 .cel-topo { display: flex; align-items: center; gap: 12px; padding: 14px 16px; background: var(--placa); border-bottom: 1px solid var(--linha); }
 .cel-avatar { width: 42px; height: 42px; border-radius: 50%; background: #2b2a1f; display: grid; place-items: center; border: 2px solid var(--linha); }
-.cel-avatar svg { width: 30px; }
+.cel-avatar img { width: 36px; height: 36px; }
 .cel-nome { display: flex; flex-direction: column; line-height: 1.2; }
 .cel-nome strong { font-size: 1.1rem; font-stretch: 112%; }
 .cel-nome small { display: flex; align-items: center; gap: 6px; color: var(--txt2); font-size: .8rem; font-weight: 600; }
@@ -215,13 +204,13 @@ a { color: var(--cobre2); }
 
 @media (prefers-reduced-motion: reduce) {
   .palco { transition: none !important; }
-  .radar-varredura, .radar-ponto, .terminal-texto i, .lumi-halo-2, .lumi-filamento, .lumi-miolo { animation: none !important; }
+  .radar-varredura, .radar-ponto, .terminal-texto i, .lumi { animation: none !important; }
   .balao.saltou, .holo.piscou { animation: none; }
   .lumi-lugar { transition: none; }
 }
 
 /* ---------- App: cabeçalho, gaveta do pedido e adaptação por aparelho ----------
-   A cena é uma só (cena.svg + frente.svg com tudo posicionado em %). No celular ela é
+   A cena é uma só (cena.webp + frente.webp com tudo posicionado em %). No celular ela é
    recortada em volta da bancada: --z aproxima e --fx/--fy dizem qual ponto da cena
    fica no centro do recorte. Nada é redesenhado, só enquadrado. */
 .cel-acoes { margin-left: auto; display: flex; align-items: center; gap: 8px; }
@@ -306,7 +295,8 @@ a { color: var(--cobre2); }
 /* ---------- Área de rastreio ---------- */
 .pg-rastreio {
   min-height: 100dvh;
-  background: repeating-linear-gradient(to bottom, transparent 0 38px, #121815 38px 40px), var(--parede);
+  /* A mesma parede de tijolos da cena da oficina, no tamanho em que ela aparece no desktop */
+  background: #173225 url("../img/oficina/parede.webp") center top / 224px auto repeat;
 }
 .rastreio { min-height: 100dvh; display: flex; flex-direction: column; }
 .rastreio-topo { display: flex; align-items: center; gap: 12px; padding: 16px clamp(16px, 4vw, 48px); }
@@ -387,7 +377,7 @@ a { color: var(--cobre2); }
 .cancelado { margin-top: 18px; color: #ffd0d0; }
 .monitor-pe { width: 30%; height: 26px; margin: 0 auto; background: #b9ad93; border: 3px solid var(--tinta); border-top: 0; border-radius: 0 0 10px 10px; }
 .rastreio-bancada { position: relative; z-index: 1; height: 34px; margin-top: 0; border-top: 3px solid var(--tinta); background: linear-gradient(#c7cdd3 0 8px, #8a949f 8px); }
-.rastreio-chao { height: 60px; background: var(--chao); border-top: 3px solid var(--tinta); }
+.rastreio-chao { height: 60px; background: #2b3140 url("../img/oficina/chao.webp") left top / auto 100% repeat-x; border-top: 3px solid var(--tinta); }
 
 @media (max-width: 860px) {
   .rastreio-palco { grid-template-columns: 1fr; }

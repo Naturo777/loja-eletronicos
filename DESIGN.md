@@ -73,6 +73,18 @@ Arte 2D chapada com contorno escuro de 3 px (`#0e1311`), no clima de desenho ani
 - **Rastreio**: a tela do monitor em verde de fósforo; a linha do tempo é um circuito (ilhas de solda e trilhas ortogonais em cobre). No celular ele vira vertical.
 - Com movimento reduzido, radar, cursor, corrente nas trilhas, LED, piscar da tela e respiração da Lumi ficam parados.
 
+## Arte em pixel art (dezembro de 2026)
+
+A oficina, o balcão e a Lumi são as imagens em pixel art enviadas pelo Marcelo, usadas como estão, sem redesenho:
+
+- `static/img/oficina/cena.webp`: a oficina (parede de tijolos verdes, janela com a van, pegboard, placa "Oficina da Lumi"). Mesmo formato 4:3 da cena antiga, então todas as posições em % continuam valendo.
+- `static/img/oficina/frente.webp`: o balcão NEXO com o circuito de cobre, com fundo transparente, na frente da Lumi.
+- `static/img/lumi/lumi.webp` (e `lumi-400.webp`, `lumi-rosto.webp`): a Lumi, na mesma proporção 200×270 do desenho antigo.
+- `parede.webp` e `chao.webp`: recortes da própria cena que se repetem sem emenda. Preenchem as sobras da tela larga (alinhados aos tijolos da imagem) e o fundo do rastreio.
+- O humor da Lumi agora muda a imagem inteira: respira devagar (ocioso), pisca a luz (pensando), inclina (escrevendo), acende e dá um pulinho (feliz), apaga em cinza (pausada).
+- Os ícones do app são a Lumi em pixel art sobre os tijolos (`python manage.py gerar_icones`).
+- O painel de conversa, a tela holográfica, o terminal de rastreio e o balão continuam em HTML por cima da arte.
+
 ## App da Lumi (PWA)
 
 O app é a Oficina em cada aparelho: a cena é uma arte só, e cada tamanho de tela escolhe o enquadramento, sem redesenho.

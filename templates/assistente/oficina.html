@@ -5,10 +5,10 @@
   <div class="palco">
     <div class="fundo" aria-hidden="true"></div>
     <div class="cena">
-      <img class="cena-arte" src="{% static 'img/oficina/cena.svg' %}" alt="" width="1200" height="900">
+      <img class="cena-arte" src="{% static 'img/oficina/cena.webp' %}" alt="" width="1448" height="1086" fetchpriority="high">
 
       <div class="lumi-lugar" id="lumi" data-lumi data-humor="ocioso">{% include "assistente/inc/lumi.html" %}</div>
-      <img class="cena-frente" src="{% static 'img/oficina/frente.svg' %}" alt="" width="1200" height="900">
+      <img class="cena-frente" src="{% static 'img/oficina/frente.webp' %}" alt="" width="1448" height="1086">
 
       <a class="terminal" href="{% url 'assistente:oficina_rastreio' %}" aria-label="Abrir a área de rastreio de pedidos">
         <span class="terminal-caixa">
@@ -51,9 +51,7 @@
   <section class="celular" aria-label="Conversa com a Lumi">
     <div class="cel-tela">
       <header class="cel-topo">
-        <span class="cel-avatar" aria-hidden="true">
-          <svg viewBox="0 0 40 40"><path d="M20 5c-8 0-14 6-14 13 0 5 3 8 5 11 1 1.5 2 3 2 4.5V35h14v-1.5c0-1.5 1-3 2-4.5 2-3 5-6 5-11 0-7-6-13-14-13z" fill="#ffd77a" stroke="#0e1311" stroke-width="2"/><circle cx="16" cy="18" r="2" fill="#2a1d0f"/><circle cx="24" cy="18" r="2" fill="#2a1d0f"/><path d="M16 23q4 4 8 0" fill="none" stroke="#e05a1f" stroke-width="2" stroke-linecap="round"/></svg>
-        </span>
+        <span class="cel-avatar" aria-hidden="true"><img src="{% static 'img/lumi/lumi-rosto.webp' %}" alt="" width="96" height="96"></span>
         <div class="cel-nome">
           <strong>Lumi</strong>
           <small id="status"><i></i>online na oficina</small>
